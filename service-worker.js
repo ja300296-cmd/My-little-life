@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v1";
+const VERSION = "v3";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
@@ -8,19 +8,19 @@ const PRECACHE = [
   "./index.html",
   "./manifest.json",
   "./fonts.css",
-  "./vendor/lucide.min.js",
-  "./fonts/fredoka-latin-400-normal.woff2",
-  "./fonts/fredoka-latin-500-normal.woff2",
-  "./fonts/fredoka-latin-600-normal.woff2",
-  "./fonts/nunito-latin-400-normal.woff2",
-  "./fonts/nunito-latin-600-normal.woff2",
-  "./fonts/nunito-latin-700-normal.woff2",
-  "./fonts/nunito-latin-800-normal.woff2",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-192.png",
-  "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./lucide.min.js",
+  "./fredoka-latin-400-normal.woff2",
+  "./fredoka-latin-500-normal.woff2",
+  "./fredoka-latin-600-normal.woff2",
+  "./nunito-latin-400-normal.woff2",
+  "./nunito-latin-600-normal.woff2",
+  "./nunito-latin-700-normal.woff2",
+  "./nunito-latin-800-normal.woff2",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./maskable-192.png",
+  "./maskable-512.png",
+  "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
