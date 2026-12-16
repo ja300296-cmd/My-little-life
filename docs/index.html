@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>My Little Life</title>
+<meta name="theme-color" content="#7E67AD" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Little Life" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="stylesheet" href="fonts.css" />
+<script src="lucide.min.js"></script>
+<style>
+  :root {
+    --bg: #EEE7F5;      /* light lilac */
+    --card: #FCFAFE;    /* lilac-white */
+    --lilac: #7E67AD;   /* lavender – primary */
+    --sage: #93AE95;    /* sage – accent */
+    --ink: #4B3F5C;     /* plum – text */
+    --line: color-mix(in srgb, var(--ink) 12%, transparent);
+    --muted: color-mix(in srgb, var(--ink) 62%, var(--card));
+    --lilac-soft: color-mix(in srgb, var(--lilac) 18%, var(--card));
+    --sage-soft: color-mix(in srgb, var(--sage) 22%, var(--card));
+    --wood: color-mix(in srgb, var(--ink) 30%, var(--bg));
+    --shadow: 0 6px 18px -8px color-mix(in srgb, var(--ink) 35%, transparent);
+    --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: color-mix(in srgb, var(--bg) 70%, var(--wood)); }
+  body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); line-height: 1.5; font-size: 15px; display: flex; justify-content: center; padding: 20px 12px; min-height: 100vh; }
+  h1,h2,h3,.display { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb, var(--lilac) 60%, transparent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+  .phone { width: 100%; max-width: 400px; height: min(860px, calc(100vh - 40px)); min-height: 640px; background: var(--bg); border-radius: 40px; box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--ink) 60%, transparent), inset 0 0 0 1px var(--line); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .view { flex: 1; overflow-y: auto; padding: 18px 18px 110px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
+  .view::-webkit-scrollbar { display: none; }
+  .view > * { flex-shrink: 0; }
+  .fade-in > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  .fade-in > *:nth-child(2) { animation-delay: .05s } .fade-in > *:nth-child(3) { animation-delay: .1s } .fade-in > *:nth-child(4) { animation-delay: .15s } .fade-in > *:nth-child(5) { animation-delay: .2s } .fade-in > *:nth-child(6) { animation-delay: .25s }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .eyebrow { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .title { font-size: 24px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px; box-shadow: var(--shadow); }
+  .chip.coin svg { color: var(--lilac); }
+  .card { background: var(--card); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { justify-content: space-between; }
+  .small { font-size: 13px; color: var(--muted); }
+  .section-title { font-size: 17px; display: flex; align-items: center; justify-content: space-between; }
+  .link { color: var(--lilac); font-weight: 800; font-size: 13px; }
+
+  /* Hero */
+  .hero { padding: 0; overflow: hidden; position: relative; }
+  .hero-art { display: flex; align-items: flex-end; gap: 0; background: var(--lilac-soft); min-height: 210px; position: relative; }
+  .hero-art img { width: 48%; height: 230px; object-fit: cover; object-position: top; }
+  .bubble { position: relative; flex: 1; margin: 18px 14px auto 0; background: var(--card); border-radius: 20px 20px 20px 6px; padding: 12px 14px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow); }
+  .bubble .who { font-family: "Fredoka"; font-size: 13px; color: var(--lilac); margin-bottom: 2px; font-weight: 600; }
+  .typing::after { content: "▍"; animation: blink 1s infinite; color: var(--lilac); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero-meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .chapter-pill { align-self: flex-start; background: var(--sage-soft); color: var(--ink); font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  .bar { height: 12px; background: color-mix(in srgb, var(--ink) 8%, var(--card)); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--lilac); border-radius: 999px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .bar.sage > i { background: var(--sage); }
+
+  /* Tasks */
+  .task { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bg) 45%, var(--card)); transition: transform .2s, opacity .3s; }
+  .task.done { opacity: .62; }
+  .task.done .t-name { text-decoration: line-through; text-decoration-color: var(--lilac); }
+  .check { width: 30px; height: 30px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent); display: grid; place-items: center; flex-shrink: 0; transition: .2s; }
+  .check svg { opacity: 0; color: var(--card); width: 16px; height: 16px; }
+  .task.done .check { background: var(--sage); border-color: var(--sage); }
+  .task.done .check svg { opacity: 1; }
+  .check:hover { transform: scale(1.08); }
+  .cat { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
+  .cat-reading { background: var(--lilac-soft); color: var(--lilac); }
+  .cat-writing { background: color-mix(in srgb, var(--wood) 45%, var(--card)); color: var(--ink); }
+  .cat-study { background: var(--sage-soft); color: color-mix(in srgb, var(--sage) 70%, var(--ink)); }
+  .cat-exercise { background: color-mix(in srgb, var(--lilac) 30%, var(--sage-soft)); color: var(--ink); }
+  .cat-organization { background: color-mix(in srgb, var(--bg) 80%, var(--sage)); color: var(--ink); }
+  .t-body { flex: 1; min-width: 0; }
+  .t-name { font-weight: 700; font-size: 15px; }
+  .rewards { display: flex; gap: 8px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .rewards span { display: inline-flex; align-items: center; gap: 3px; }
+  .rewards svg { width: 13px; height: 13px; }
+  .tabs { display: flex; background: var(--card); padding: 5px; border-radius: 999px; box-shadow: var(--shadow); }
+  .tabs button { flex: 1; padding: 9px 0; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); transition: .2s; }
+  .tabs button[aria-selected="true"] { background: var(--lilac); color: var(--card); }
+  .progress-ring { display: flex; align-items: center; gap: 14px; }
+  .add-form { display: flex; flex-direction: column; gap: 10px; }
+  .field { width: 100%; padding: 12px 14px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--card); font: inherit; color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: var(--lilac); color: var(--card); font-weight: 800; box-shadow: 0 6px 0 -1px color-mix(in srgb, var(--lilac) 55%, var(--ink)); transition: transform .15s, box-shadow .15s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--lilac) 55%, var(--ink)); }
+  .btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .btn.sage { background: var(--sage); box-shadow: 0 6px 0 -1px color-mix(in srgb, var(--sage) 55%, var(--ink)); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { padding: 7px 12px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 50%, var(--card)); font-weight: 700; font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
+  .seg button svg { width: 14px; height: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-grid .dow { font-size: 11px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+  .day { aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-weight: 700; font-size: 14px; position: relative; }
+  .day:hover { background: color-mix(in srgb, var(--bg) 60%, var(--card)); }
+  .day.today { background: var(--lilac); color: var(--card); }
+  .day.sel { box-shadow: inset 0 0 0 2px var(--ink); }
+  .day.future { color: var(--muted); }
+  .dots { display: flex; gap: 2px; height: 5px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; }
+  .d-reading { background: var(--lilac); } .d-writing { background: var(--ink); } .d-study { background: var(--sage); } .d-exercise { background: color-mix(in srgb, var(--lilac) 50%, var(--sage)); }
+  .day.today .dots i { background: var(--card); }
+  .marker { position: absolute; top: 3px; right: 3px; width: 13px; height: 13px; }
+  .marker svg { width: 13px; height: 13px; }
+  .marker.milestone { color: var(--sage); } .marker.ach { color: var(--lilac); }
+  .day.today .marker { color: var(--card); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .habit-row { display: grid; grid-template-columns: 92px repeat(7, 1fr); align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+  .habit-cell { aspect-ratio: 1; border-radius: 8px; background: color-mix(in srgb, var(--bg) 70%, var(--card)); }
+  .habit-cell.on { background: var(--sage); }
+
+  /* Room */
+  .room { position: relative; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); background: var(--wood); }
+  .room img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: opacity .5s; }
+  .room .light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--card) 35%, transparent), transparent 55%); mix-blend-mode: soft-light; }
+  .slot { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 92%, transparent); box-shadow: var(--shadow); color: var(--lilac); transition: transform .2s; }
+  .slot:hover { transform: translate(-50%, -50%) scale(1.1); }
+  .slot.empty { background: color-mix(in srgb, var(--card) 45%, transparent); border: 2px dashed var(--card); color: var(--card); box-shadow: none; }
+  .slot.hidden { display: none; }
+  .room.decorating .slot.hidden { display: grid; }
+  .room-say { position: absolute; left: 12px; right: 12px; bottom: 12px; background: var(--card); border-radius: 16px; padding: 10px 12px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow); display: none; }
+  .room-say.show { display: block; animation: rise .35s both; }
+  .ledger { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ledger div { background: color-mix(in srgb, var(--bg) 45%, var(--card)); border-radius: var(--r-sm); padding: 10px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .ledger b { font-family: "Fredoka"; font-size: 17px; font-weight: 600; }
+  .ledger small { font-size: 10.5px; color: var(--muted); font-weight: 800; }
+  .ledger svg { color: var(--lilac); width: 16px; height: 16px; }
+  input[type=range] { width: 100%; accent-color: var(--lilac); }
+  .stage-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .stage-strip button { flex-shrink: 0; width: 78px; border-radius: var(--r-sm); overflow: hidden; background: var(--card); box-shadow: var(--shadow); font-size: 11px; font-weight: 800; padding-bottom: 6px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .stage-strip img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .stage-strip button[aria-current="true"] { outline: 3px solid var(--lilac); }
+
+  /* Shop */
+  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item { background: var(--card); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .item .art { height: 74px; border-radius: var(--r-sm); display: grid; place-items: center; }
+  .item .art svg { width: 32px; height: 32px; stroke-width: 1.6; }
+  .item h3 { font-size: 14.5px; }
+  .item .price { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; }
+  .item .price svg { width: 14px; height: 14px; color: var(--lilac); }
+  .item.locked .art { filter: grayscale(.8); opacity: .55; }
+  .item .tag { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800; background: var(--ink); color: var(--card); padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
+  .item .tag svg { width: 11px; height: 11px; }
+  .item .tag.owned { background: var(--sage); }
+  .item .buy { padding: 8px 10px; font-size: 13px; }
+
+  /* Profile */
+  .profile-head { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 76px; height: 76px; border-radius: 26px; object-fit: cover; object-position: top; background: var(--lilac-soft); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: color-mix(in srgb, var(--bg) 45%, var(--card)); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .stat b { font-family: "Fredoka"; font-size: 22px; font-weight: 600; }
+  .stat span { font-size: 12px; font-weight: 700; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .stat svg { width: 14px; height: 14px; color: var(--lilac); }
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .tl .node { display: flex; flex-direction: column; align-items: center; }
+  .tl .node i { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, var(--card)); border: 3px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); margin-top: 2px; }
+  .tl .node b { flex: 1; width: 2px; background: var(--line); min-height: 18px; }
+  .tl.done .node i { background: var(--sage); } .tl.now .node i { background: var(--lilac); box-shadow: 0 0 0 4px var(--lilac-soft); }
+  .tl .txt { padding-bottom: 14px; }
+  .tl-row { display: flex; gap: 12px; align-items: flex-start; }
+  .tl-img { width: 64px; height: 80px; border-radius: 16px; object-fit: cover; flex-shrink: 0; background: var(--lilac-soft); box-shadow: var(--shadow); }
+  .tl-img.future { filter: grayscale(.7) blur(2px); opacity: .55; }
+  .tl.now .tl-img { outline: 3px solid var(--lilac); outline-offset: 2px; }
+  .tl .txt h3 { font-size: 15px; } .tl .txt q { font-size: 13px; color: var(--muted); font-style: italic; }
+  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .badge { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 11px; font-weight: 800; }
+  .badge .b { width: 54px; height: 54px; border-radius: 20px; display: grid; place-items: center; background: var(--lilac-soft); color: var(--lilac); }
+  .badge .b svg { width: 24px; height: 24px; }
+  .badge.locked .b { background: color-mix(in srgb, var(--bg) 70%, var(--card)); color: color-mix(in srgb, var(--ink) 30%, var(--card)); }
+  .badge.locked { color: var(--muted); }
+  .collect { display: flex; gap: 8px; }
+  .collect div { flex: 1; text-align: center; padding: 12px 6px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bg) 45%, var(--card)); }
+  .collect b { font-family: "Fredoka"; font-size: 20px; font-weight: 600; display: block; }
+  .collect small { font-size: 11px; font-weight: 800; color: var(--muted); }
+
+  /* Nav */
+  nav.tabbar { position: absolute; left: 12px; right: 12px; bottom: 12px; background: var(--card); border-radius: 26px; box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--ink) 45%, transparent); display: flex; padding: 8px 6px; z-index: 5; }
+  nav.tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; color: var(--muted); padding: 6px 0; border-radius: 18px; transition: .2s; }
+  nav.tabbar button svg { width: 21px; height: 21px; }
+  nav.tabbar button[aria-current="page"] { color: var(--lilac); background: var(--lilac-soft); }
+
+  /* Toast / sheet */
+  .toast { position: absolute; left: 50%; top: 18px; transform: translate(-50%, -140%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 999px; font-weight: 800; font-size: 14px; display: flex; gap: 8px; align-items: center; z-index: 20; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s; white-space: nowrap; opacity: 0; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .toast svg { color: var(--lilac); }
+  .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 40%, transparent); z-index: 30; display: none; align-items: flex-end; }
+  .scrim.show { display: flex; }
+  .sheet { width: 100%; background: var(--card); border-radius: 32px 32px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px; animation: up .35s cubic-bezier(.2,.8,.2,1); max-height: 85%; overflow-y: auto; }
+  .sheet .grab { width: 44px; height: 5px; border-radius: 99px; background: var(--line); align-self: center; }
+  @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+  .levelup-art { border-radius: var(--r-md); overflow: hidden; position: relative; }
+  .levelup-art img { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
+  .levelup-art .lv { position: absolute; left: 12px; top: 12px; background: var(--lilac); color: var(--card); font-family: "Fredoka"; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+  .unlock-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .unlock-list span { background: var(--sage-soft); padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-flex; gap: 5px; align-items: center; }
+  .unlock-list svg { width: 14px; height: 14px; }
+  .pick-list { display: flex; flex-direction: column; gap: 8px; }
+  .pick-list button { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bg) 45%, var(--card)); text-align: left; font-weight: 700; }
+  .float-xp { position: absolute; font-family: "Fredoka"; font-weight: 600; color: var(--lilac); pointer-events: none; animation: floatup 1s ease-out forwards; z-index: 40; }
+  @keyframes floatup { to { transform: translateY(-40px); opacity: 0; } }
+
+  @media (max-width: 440px) {
+    body { padding: 0; }
+    .phone { border-radius: 0; height: 100vh; min-height: 600px; max-width: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <main class="view" id="view"></main>
+  <nav class="tabbar" aria-label="Main">
+    <button data-tab="home"><i data-lucide="house"></i>Home</button>
+    <button data-tab="tasks"><i data-lucide="list-checks"></i>Tasks</button>
+    <button data-tab="calendar"><i data-lucide="calendar-heart"></i>Days</button>
+    <button data-tab="focus"><i data-lucide="timer"></i>Focus</button>
+    <button data-tab="room"><i data-lucide="lamp-desk"></i>Room</button>
+    <button data-tab="shop"><i data-lucide="store"></i>Shop</button>
+    <button data-tab="profile"><i data-lucide="sprout"></i>Me</button>
+  </nav>
+  <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
+</div>
+
+<script>
+/* ---------- Data ---------- */
+const STAGES = [
+  { n: 1, name: "Start of the Path", from: 1, to: 10, quote: "Teacher. Writer. Few resources. Many dreams.", outfit: "Burgundy cardigan", img: "media/hero_s1.jpg", pos: "center", alt: "Chibi Mira with long dark wavy hair and glasses, sitting cross-legged reading a burgundy book" },
+  { n: 2, name: "Preparing to Study Abroad", from: 11, to: 25, quote: "More organized. More books.", outfit: "Oversized knit", img: "media/hero_s2.jpg", pos: "center 30%", alt: "Mira writing in a notebook at a cluttered desk with coffee, plants and sticky notes" },
+  { n: 3, name: "Master's & Research", from: 26, to: 50, quote: "Master's degree. Research. Materials.", outfit: "Travel layers", img: "media/hero_s3.jpg", pos: "center 20%", alt: "Mira boarding a plane with a suitcase and tote bag, smiling back" },
+  { n: 4, name: "Publishing Her Novel", from: 51, to: 75, quote: "Her novel, out in the world. A personal library.", outfit: "White linen shirt", img: "media/hero_s4.jpg", pos: "center 35%", alt: "Mira at an outdoor park café with her laptop, iced coffee and open books" },
+  { n: 5, name: "A Life Built", from: 76, to: 100, quote: "Researcher. Writer. The home she dreamed of.", outfit: "Black top, white skirt", img: "media/hero_s5.jpg", pos: "center 25%", alt: "Elegant Mira in a black top and white skirt, resting at a dark wood table at night" },
+];
+const ROOMS = [
+  { at: 1, img: "media/room_s1.jpg", label: "Lv 1", desc: "A small room. Limited things, big hopes." },
+  { at: 25, img: "media/room_s2.jpg", label: "Lv 25", desc: "Better lamp, fuller shelves, plants that made it." },
+  { at: 50, img: "media/room_s3.jpg", label: "Lv 50", desc: "A real research corner. Everything has a place." },
+  { at: 75, img: "media/room_s4.jpg", label: "Lv 75", desc: "A writing desk, a reading chair, so many books." },
+  { at: 100, img: "media/room_s5.jpg", label: "Lv 100", desc: "The dream studio, full of sunlight and stories." },
+];
+const CATS = {
+  reading: { icon: "book-open", label: "Reading", effect: "New books appear on her shelf" },
+  writing: { icon: "feather", label: "Writing", effect: "Manuscript pages pile up" },
+  study: { icon: "graduation-cap", label: "Study", effect: "Academic items unlock" },
+  exercise: { icon: "footprints", label: "Move", effect: "Mira feels more energetic" },
+  organization: { icon: "sparkles", label: "Tidy", effect: "Her home gets cleaner and brighter" },
+};
+const LINES = {
+  1: ["Okay. One small thing today, then another. That's how it starts.", "This room is tiny, but it's mine. Let's fill it with good days.", "I found a spot by the window that's perfect for reading."],
+  2: ["I put a world map up. Every pin is a promise.", "Applications feel less scary when we do them together.", "My passport photo is terrible. I'm keeping it anyway."],
+  3: ["Boarding pass in one hand, dreams in the other.", "Lab notes, coffee, more lab notes. I love this chapter.", "Materials are like people. Under pressure, they show who they are."],
+  4: ["Chapter twelve is done. I want to read it out loud to you.", "Someone wrote to say my book helped them. I cried a little.", "My shelves finally look like a real library."],
+  5: ["Matcha, a quiet table, a full life. I built this. We built this.", "I don't need more. I just want to keep living like this.", "Want to read together for a while?"],
+};
+const SLOTS = [
+  { id: "wall", label: "Wall", x: 58, y: 28 },
+  { id: "window", label: "Window", x: 24, y: 36 },
+  { id: "desk", label: "Desk", x: 22, y: 64 },
+  { id: "shelf", label: "Shelf", x: 86, y: 48 },
+  { id: "floor", label: "Floor", x: 68, y: 86 },
+];
+const SHOP = [
+  { id: "cardigan", name: "Burgundy cardigan", cat: "Clothes", icon: "shirt", price: 0, lv: 1, slot: "outfit" },
+  { id: "raincoat", name: "Sage raincoat", cat: "Clothes", icon: "umbrella", price: 60, lv: 5, slot: "outfit" },
+  { id: "labcoat", name: "Lab coat", cat: "Clothes", icon: "flask-conical", price: 140, lv: 21, slot: "outfit" },
+  { id: "blazer", name: "Soft blazer", cat: "Clothes", icon: "briefcase", price: 220, lv: 41, slot: "outfit" },
+  { id: "dress", name: "Linen author dress", cat: "Clothes", icon: "scissors", price: 300, lv: 61, slot: "outfit" },
+  { id: "lamp", name: "Table lamp", cat: "Furniture", icon: "lamp", price: 30, lv: 1, slot: "desk" },
+  { id: "shelf", name: "Basic bookshelf", cat: "Furniture", icon: "library", price: 70, lv: 3, slot: "shelf" },
+  { id: "desk2", name: "Study desk upgrade", cat: "Furniture", icon: "lamp-desk", price: 180, lv: 21, slot: "desk" },
+  { id: "armchair", name: "Reading armchair", cat: "Furniture", icon: "armchair", price: 260, lv: 61, slot: "floor" },
+  { id: "ladder", name: "Library ladder", cat: "Furniture", icon: "align-vertical-space-around", price: 400, lv: 81, slot: "shelf" },
+  { id: "plant", name: "Little pothos", cat: "Decor", icon: "sprout", price: 20, lv: 1, slot: "window" },
+  { id: "journals", name: "Journal stack", cat: "Decor", icon: "notebook", price: 25, lv: 2, slot: "desk" },
+  { id: "lights", name: "Fairy lights", cat: "Decor", icon: "sparkle", price: 45, lv: 6, slot: "wall" },
+  { id: "rug", name: "Woven rug", cat: "Decor", icon: "grid-2x2", price: 55, lv: 4, slot: "floor" },
+  { id: "map", name: "World map", cat: "Decor", icon: "map", price: 90, lv: 11, slot: "wall" },
+  { id: "passport", name: "Passport", cat: "Academic", icon: "plane", price: 80, lv: 11, slot: "desk" },
+  { id: "uniposter", name: "University poster", cat: "Academic", icon: "school", price: 70, lv: 11, slot: "wall" },
+  { id: "labbook", name: "Lab notebooks", cat: "Academic", icon: "notebook-pen", price: 110, lv: 21, slot: "shelf" },
+  { id: "microscope", name: "Microscope", cat: "Academic", icon: "microscope", price: 200, lv: 30, slot: "desk" },
+  { id: "cert", name: "Framed certificate", cat: "Academic", icon: "award", price: 160, lv: 40, slot: "wall" },
+  { id: "badge", name: "Conference badge", cat: "Academic", icon: "id-card", price: 120, lv: 45, slot: "wall" },
+  { id: "pen", name: "Fountain pen", cat: "Writer", icon: "pen-tool", price: 50, lv: 8, slot: "desk" },
+  { id: "drafts", name: "Draft pages", cat: "Writer", icon: "files", price: 65, lv: 15, slot: "desk" },
+  { id: "manuscript", name: "Manuscript box", cat: "Writer", icon: "archive", price: 240, lv: 61, slot: "shelf" },
+  { id: "book", name: "Her first book", cat: "Writer", icon: "book-heart", price: 350, lv: 70, slot: "shelf" },
+];
+const ACHIEVEMENTS = [
+  { id: "first", name: "First step", icon: "footprints", test: s => s.done >= 1 },
+  { id: "streak7", name: "7-day glow", icon: "flame", test: s => s.streak >= 7 },
+  { id: "books10", name: "Little library", icon: "library", test: s => s.room.books >= 10 },
+  { id: "pages", name: "Ink stains", icon: "feather", test: s => s.room.pages >= 8 },
+  { id: "lv11", name: "Passport ready", icon: "plane", test: s => s.level >= 11 },
+  { id: "lv21", name: "Accepted!", icon: "graduation-cap", test: s => s.level >= 21 },
+  { id: "lv61", name: "Published", icon: "book-heart", test: s => s.level >= 61 },
+  { id: "lv100", name: "Dream life", icon: "house-heart", test: s => s.level >= 100 },
+];
+const DEFAULT_TASKS = [
+  { id: 1, name: "Read 20 pages", cat: "reading", when: "daily", xp: 15, coins: 10 },
+  { id: 2, name: "Write 300 words", cat: "writing", when: "daily", xp: 20, coins: 12 },
+  { id: 3, name: "Review lecture notes", cat: "study", when: "daily", xp: 18, coins: 10 },
+  { id: 4, name: "Evening walk", cat: "exercise", when: "daily", xp: 10, coins: 8 },
+  { id: 5, name: "Clear the desk", cat: "organization", when: "daily", xp: 8, coins: 6 },
+  { id: 6, name: "Finish one research paper", cat: "study", when: "weekly", xp: 60, coins: 35 },
+  { id: 7, name: "Draft chapter outline", cat: "writing", when: "weekly", xp: 55, coins: 30 },
+  { id: 8, name: "Three workouts", cat: "exercise", when: "weekly", xp: 40, coins: 25 },
+  { id: 9, name: "Finish two books", cat: "reading", when: "monthly", xp: 120, coins: 70 },
+  { id: 10, name: "Submit scholarship application", cat: "study", when: "monthly", xp: 160, coins: 90 },
+  { id: 11, name: "Deep clean & donate", cat: "organization", when: "monthly", xp: 90, coins: 50 },
+];
+
+const fresh = () => ({
+  level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
+  tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
+  owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), lastOpen: Date.now(), roomPositions: {}
+});
+let S;
+try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
+const save = () => { try { S.lastOpen=Date.now(); localStorage.setItem("my-little-life-v4", JSON.stringify(S)); if(typeof syncReminderState==="function")syncReminderState(); } catch {} };
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const xpNeed = lv => 80 + lv * 4;
+const stageOf = lv => STAGES.find(s => lv >= s.from && lv <= s.to) || STAGES[STAGES.length - 1];
+const roomOf = lv => [...ROOMS].reverse().find(r => lv >= r.at);
+const item = id => SHOP.find(i => i.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icons = () => window.lucide && lucide.createIcons();
+const line = () => { const l = LINES[stageOf(S.level).n]; return l[Math.floor(Math.random() * l.length)]; };
+function greeting() { const h = new Date().getHours(); return h < 5 ? "Still up?" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
+function toast(html) { const t = $("#toast"); t.innerHTML = html; icons(); t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
+function floatXP(el, text) {
+  const phone = $("#phone").getBoundingClientRect(), r = el.getBoundingClientRect();
+  const f = document.createElement("div"); f.className = "float-xp"; f.textContent = text;
+  f.style.left = (r.left - phone.left) + "px"; f.style.top = (r.top - phone.top - 8) + "px";
+  $("#phone").appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+function typeLine(el, text) {
+  el.textContent = ""; el.classList.add("typing"); let i = 0;
+  clearInterval(typeLine._t);
+  typeLine._t = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) { clearInterval(typeLine._t); el.classList.remove("typing"); } }, 22);
+}
+
+/* ---------- Actions ---------- */
+function complete(id, el) {
+  const t = S.tasks.find(t => t.id === id); if (!t || t.done) return;
+  t.done = true; S.done++; S.coins += t.coins; S.xp += t.xp;
+  const r = S.room;
+  if (t.cat === "reading") r.books += t.when === "daily" ? 1 : 3;
+  if (t.cat === "writing") r.pages += t.when === "daily" ? 1 : 3;
+  if (t.cat === "study") r.academic += 1;
+  if (t.cat === "exercise") r.energy = Math.min(100, r.energy + 6);
+  if (t.cat === "organization") r.tidy = Math.min(100, r.tidy + 7);
+  if (el) floatXP(el, `+${t.xp} XP`);
+  let leveled = false, from = S.level;
+  while (S.xp >= xpNeed(S.level) && S.level < 100) { S.xp -= xpNeed(S.level); S.level++; leveled = true; }
+  save();
+  toast(`<i data-lucide="${CATS[t.cat].icon}"></i>${CATS[t.cat].effect} · +${t.coins} coins`);
+  setTimeout(() => { render(); if (leveled) levelUp(from, S.level); }, el ? 350 : 0);
+}
+function setLevel(lv) { const from = S.level; S.level = lv; S.xp = 0; save(); if (stageOf(from).n !== stageOf(lv).n) levelUp(from, lv, true); render(); }
+function buy(id) {
+  const it = item(id); if (S.owned.includes(id) || S.coins < it.price || S.level < it.lv) return;
+  S.coins -= it.price; S.owned.push(id);
+  if (it.slot !== "outfit" && !S.placed[it.slot]) S.placed[it.slot] = id;
+  if (it.slot === "outfit") S.wearing = id;
+  save(); toast(`<i data-lucide="${it.icon}"></i>${esc(it.name)} is on its way home`); render();
+}
+function levelUp(from, to, travel) {
+  const st = stageOf(to), newStage = stageOf(from).n !== st.n;
+  const unlocks = SHOP.filter(i => i.lv > from && i.lv <= to);
+  openSheet(`
+    <div class="grab"></div>
+    <div class="levelup-art">${newStage ? `<img src="${st.img}" alt="${esc(st.alt)}" style="aspect-ratio:4/5;object-position:${st.pos}">` : `<img src="${roomOf(to).img}" alt="Mira's room at level ${to}">`}<span class="lv">Level ${to}</span></div>
+    <div><p class="eyebrow">${newStage ? `Chapter ${st.n} begins` : "A little further"}</p><h2 id="sheet-title" class="title">${newStage ? esc(st.name) : "Mira grew today"}</h2></div>
+    <p>&ldquo;${esc(newStage ? st.quote : line())}&rdquo;</p>
+    ${unlocks.length ? `<div><p class="eyebrow" style="margin-bottom:6px">New in the shop</p><div class="unlock-list">${unlocks.slice(0, 8).map(u => `<span><i data-lucide="${u.icon}"></i>${esc(u.name)}</span>`).join("")}</div></div>` : ""}
+    <button class="btn" data-close>Keep going together</button>`);
+}
+function openSheet(html) { $("#sheet").innerHTML = html; $("#scrim").classList.add("show"); icons(); $("#sheet").querySelector("button")?.focus(); }
+function closeSheet() { $("#scrim").classList.remove("show"); }
+
+/* ---------- Screens ---------- */
+function taskRow(t) {
+  const c = CATS[t.cat];
+  return `<div class="task ${t.done ? "done" : ""}">
+    <div class="cat cat-${t.cat}"><i data-lucide="${c.icon}"></i></div>
+    <div class="t-body"><div class="t-name">${esc(t.name)}</div>
+      <div class="rewards"><span><i data-lucide="star"></i>${t.xp} XP</span><span><i data-lucide="coins"></i>${t.coins}</span><span>${c.label}</span></div></div>
+    <button class="check" data-complete="${t.id}" aria-label="${t.done ? "Completed" : "Complete"}: ${esc(t.name)}" ${t.done ? "disabled" : ""}><i data-lucide="check"></i></button>
+  </div>`;
+}
+function header(eyebrow, title) {
+  return `<header class="topbar"><div><p class="eyebrow">${eyebrow}</p><h1 class="title">${title}</h1></div>
+    <span class="chip coin"><i data-lucide="coins"></i>${S.coins}<span class="sr-only"> coins</span></span></header>`;
+}
+
+function Home() {
+  const st = stageOf(S.level), need = xpNeed(S.level), daily = S.tasks.filter(t => t.when === "daily");
+  const left = daily.filter(t => !t.done).length;
+  return `
+  ${header(new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), `${greeting()}, friend`)}
+  <section class="card hero" aria-label="Mira">
+    <div class="hero-art">
+      <img src="${st.img}" alt="${esc(st.alt)}" style="object-position:${st.pos}">
+      <button class="bubble" data-talk aria-label="Talk to Mira"><p class="who">Mira</p><p id="say"></p></button>
+    </div>
+    <div class="hero-meta">
+      <span class="chapter-pill">Chapter ${st.n} · ${esc(st.name)}</span>
+      <div class="row between"><h2 style="font-size:20px">Level ${S.level}</h2><span class="small">${S.xp} / ${need} XP</span></div>
+      <div class="bar" role="progressbar" aria-label="Experience" aria-valuenow="${S.xp}" aria-valuemax="${need}"><i style="width:${(S.xp / need) * 100}%"></i></div>
+      <div class="row between small"><span class="row" style="gap:5px"><i data-lucide="flame"></i>${S.streak}-day streak</span><span>${S.level < 100 ? `${need - S.xp} XP to level ${S.level + 1}` : "Every dream, built."}</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="section-title"><h2>Today with Mira</h2><button class="link" data-go="tasks">All tasks</button></div>
+    <p class="small">${left ? `${left} little thing${left > 1 ? "s" : ""} left. No rush.` : "Everything's done. Rest is part of the plan too."}</p>
+    ${daily.slice(0, 4).map(taskRow).join("")}
+  </section>
+  <section class="card" style="flex-direction:row;align-items:center;gap:14px;cursor:pointer" data-go="room" role="button" tabindex="0" aria-label="Visit Mira's room">
+    <img src="${roomOf(S.level).img}" alt="" style="width:96px;height:72px;border-radius:16px;object-fit:cover">
+    <div style="flex:1"><h2 style="font-size:16px">Her room is changing</h2><p class="small">${S.room.books} books, ${S.room.pages} manuscript pages, ${S.room.tidy}% cozy</p></div>
+    <i data-lucide="chevron-right"></i>
+  </section>`;
+}
+
+function Tasks() {
+  const list = S.tasks.filter(t => t.when === S.taskTab), done = list.filter(t => t.done).length;
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  const labels = { daily: "Today", weekly: "This week", monthly: "This month" };
+  return `
+  ${header("Little steps, big life", "Tasks")}
+  <div class="tabs" role="tablist">${["daily", "weekly", "monthly"].map(k => `<button role="tab" aria-selected="${S.taskTab === k}" data-ttab="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>
+  <section class="card">
+    <div class="row between"><h2 style="font-size:17px">${labels[S.taskTab]}</h2><span class="small">${done} of ${list.length} done</span></div>
+    <div class="bar sage" role="progressbar" aria-label="${labels[S.taskTab]} progress" aria-valuenow="${pct}" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    ${list.length ? list.map(taskRow).join("") : `<p class="small">Nothing here yet. Add something gentle.</p>`}
+  </section>
+  <section class="card">
+    <h2 style="font-size:17px">Add a task</h2>
+    <form class="add-form" id="addForm">
+      <label class="sr-only" for="tname">Task name</label>
+      <input class="field" id="tname" maxlength="60" placeholder="e.g. Read one chapter" required>
+      <div class="seg" role="group" aria-label="Category">${Object.entries(CATS).map(([k, c], i) => `<button type="button" data-cat="${k}" aria-pressed="${i === 0}"><i data-lucide="${c.icon}"></i>${c.label}</button>`).join("")}</div>
+      <p class="small" id="effect">${CATS.reading.effect}.</p>
+      <button class="btn" type="submit"><i data-lucide="plus"></i>Add to ${labels[S.taskTab].toLowerCase()}</button>
+    </form>
+  </section>
+  <button class="btn ghost" data-newday><i data-lucide="sunrise"></i>Start a new day (reset dailies)</button>`;
+}
+
+function Calendar() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const habits = ["reading", "writing", "study", "exercise"];
+  const rnd = (d, k) => ((d * 37 + k * 11 + m * 7) % 10) < 6 + (k === 0 ? 2 : 0);
+  const milestones = { [Math.min(15, days)]: "Scholarship deadline", [Math.min(20, days)]: "Chapter 3 draft due", [days]: "Year-end reflection" };
+  const achDays = { 3: "Earned “7-day glow”", 9: "Shelf hit 6 books" };
+  const sel = S.selDay || today;
+  let cells = ["S", "M", "T", "W", "T", "F", "S"].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join("");
+  for (let i = 0; i < first; i++) cells += `<div></div>`;
+  for (let d = 1; d <= days; d++) {
+    const past = d <= today, on = past ? habits.filter((h, k) => d === today ? S.tasks.some(t => t.when === "daily" && t.cat === h && t.done) : rnd(d, k)) : [];
+    const mk = milestones[d] ? `<span class="marker milestone"><i data-lucide="flag"></i></span>` : achDays[d] && d < today ? `<span class="marker ach"><i data-lucide="star"></i></span>` : "";
+    cells += `<button class="day ${d === today ? "today" : ""} ${d > today ? "future" : ""} ${d === sel ? "sel" : ""}" data-day="${d}" aria-label="${d}${milestones[d] ? ", " + milestones[d] : ""}">${mk}${d}<span class="dots">${on.map(h => `<i class="d-${h}"></i>`).join("")}</span></button>`;
+  }
+  const selHabits = sel <= today ? habits.filter((h, k) => sel === today ? S.tasks.some(t => t.when === "daily" && t.cat === h && t.done) : rnd(sel, k)) : [];
+  const week = Array.from({ length: 7 }, (_, i) => today - 6 + i);
+  return `
+  ${header("Look how far you've come", now.toLocaleDateString("en-US", { month: "long", year: "numeric" }))}
+  <section class="card">
+    <div class="cal-grid">${cells}</div>
+    <div class="legend"><span><i class="d-reading"></i>Read</span><span><i class="d-writing"></i>Write</span><span><i class="d-study"></i>Study</span><span><i class="d-exercise"></i>Move</span><span><i data-lucide="flag" style="width:12px;height:12px;color:var(--sage)"></i>Milestone</span></div>
+  </section>
+  <section class="card" aria-live="polite">
+    <h2 style="font-size:17px">${new Date(y, m, sel).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</h2>
+    ${milestones[sel] ? `<div class="task"><div class="cat cat-study"><i data-lucide="flag"></i></div><div class="t-body"><div class="t-name">${milestones[sel]}</div><div class="small">Milestone</div></div></div>` : ""}
+    ${achDays[sel] && sel < today ? `<div class="task"><div class="cat cat-reading"><i data-lucide="star"></i></div><div class="t-body"><div class="t-name">${achDays[sel]}</div><div class="small">Achievement</div></div></div>` : ""}
+    <p class="small">${sel > today ? "A day still waiting for you." : selHabits.length ? `Habits kept: ${selHabits.map(h => CATS[h].label).join(", ")}.` : "A quiet day. Those count too."}</p>
+  </section>
+  <section class="card">
+    <h2 style="font-size:17px">Habit garden · last 7 days</h2>
+    ${habits.map((h, k) => `<div class="habit-row"><span class="row" style="gap:6px"><i data-lucide="${CATS[h].icon}" style="width:15px;height:15px"></i>${CATS[h].label}</span>${week.map(d => `<span class="habit-cell ${d > 0 && (d === today ? S.tasks.some(t => t.when === "daily" && t.cat === h && t.done) : rnd(d, k)) ? "on" : ""}"></span>`).join("")}</div>`).join("")}
+  </section>`;
+}
+
+let decorating = false;
+function Room() {
+  const r = roomOf(S.level), st = stageOf(S.level);
+  return `
+  ${header(`Chapter ${st.n} · ${esc(st.name)}`, "Mira's room")}
+  <section class="room ${decorating ? "decorating" : ""}" aria-label="Mira's room">
+    <img src="${r.img}" alt="Mira's room at stage ${esc(r.label)}: ${esc(r.desc)}" data-talk-room style="cursor:pointer">
+    <div class="light"></div>
+    ${SLOTS.map(s => { const id = S.placed[s.id]; const it = id && item(id);
+      return `<button class="slot ${it ? "" : "empty hidden"}" style="left:${s.x}%;top:${s.y}%" data-slot="${s.id}" aria-label="${s.label} slot${it ? ": " + esc(it.name) : ", empty"}"><i data-lucide="${it ? it.icon : "plus"}"></i></button>`; }).join("")}
+    <p class="room-say" id="roomSay"></p>
+  </section>
+  <div class="row" style="gap:8px">
+    <button class="btn ${decorating ? "sage" : ""}" style="flex:1" data-decorate><i data-lucide="${decorating ? "check" : "paintbrush"}"></i>${decorating ? "Done decorating" : "Decorate"}</button>
+    <button class="btn ghost" data-go="shop"><i data-lucide="store"></i>Shop</button>
+  </div>
+  <section class="card">
+    <div class="section-title"><h2>What your days built</h2></div>
+    <div class="ledger">
+      <div><i data-lucide="book-open"></i><b>${S.room.books}</b><small>Books</small></div>
+      <div><i data-lucide="feather"></i><b>${S.room.pages}</b><small>Pages</small></div>
+      <div><i data-lucide="graduation-cap"></i><b>${S.room.academic}</b><small>Academic</small></div>
+      <div><i data-lucide="heart-pulse"></i><b>${S.room.energy}%</b><small>Energy</small></div>
+      <div><i data-lucide="sparkles"></i><b>${S.room.tidy}%</b><small>Cozy</small></div>
+    </div>
+    <p class="small">Reading fills her shelves, writing grows her manuscript pile, studying brings academic things home, moving gives her energy, tidying makes the room glow.</p>
+  </section>
+  <section class="card">
+    <div class="row between"><h2 style="font-size:17px">Room through the years</h2><span class="small">Preview</span></div>
+    <div class="stage-strip">${ROOMS.map(x => `<button data-jump="${x.at}" aria-current="${x === r}"><img src="${x.img}" alt="">${x.label}</button>`).join("")}</div>
+    <label class="small" for="lvl">Time travel to level <b id="lvlOut">${S.level}</b></label>
+    <input type="range" id="lvl" min="1" max="100" value="${S.level}">
+  </section>`;
+}
+
+function Shop() {
+  const cats = ["All", "Clothes", "Furniture", "Decor", "Academic", "Writer"];
+  const list = SHOP.filter(i => S.shopCat === "All" || i.cat === S.shopCat).sort((a, b) => a.lv - b.lv);
+  const tint = { Clothes: "var(--lilac-soft)", Furniture: "color-mix(in srgb, var(--wood) 40%, var(--card))", Decor: "var(--sage-soft)", Academic: "color-mix(in srgb, var(--sage) 30%, var(--bg))", Writer: "color-mix(in srgb, var(--lilac) 25%, var(--bg))" };
+  return `
+  ${header("Things for her home", "Shop")}
+  <div class="seg" role="group" aria-label="Shop sections">${cats.map(c => `<button data-scat="${c}" aria-pressed="${S.shopCat === c}">${c}</button>`).join("")}</div>
+  <div class="shop-grid">${list.map(i => {
+    const owned = S.owned.includes(i.id), locked = S.level < i.lv, poor = S.coins < i.price;
+    return `<article class="item ${locked ? "locked" : ""}">
+      ${owned ? `<span class="tag owned"><i data-lucide="check"></i>Owned</span>` : locked ? `<span class="tag"><i data-lucide="lock"></i>Lv ${i.lv}</span>` : ""}
+      <div class="art" style="background:${tint[i.cat]}"><i data-lucide="${i.icon}"></i></div>
+      <h3>${esc(i.name)}</h3>
+      <div class="row between"><span class="price"><i data-lucide="coins"></i>${i.price || "Free"}</span><span class="small">${i.cat}</span></div>
+      ${owned ? (i.slot === "outfit" ? `<button class="btn ghost buy" data-wear="${i.id}" ${S.wearing === i.id ? "disabled" : ""}>${S.wearing === i.id ? "Wearing" : "Wear"}</button>` : `<button class="btn ghost buy" data-go="room">Place in room</button>`)
+        : `<button class="btn buy" data-buy="${i.id}" ${locked || poor ? "disabled" : ""}>${locked ? `Unlocks in ${stageOf(i.lv).name}` : poor ? "Save up a bit" : "Bring home"}</button>`}
+    </article>`; }).join("")}</div>`;
+}
+
+function Profile() {
+  const st = stageOf(S.level);
+  const ach = ACHIEVEMENTS.map(a => ({ ...a, on: a.test(S) }));
+  return `
+  ${header("Her story so far", "Profile")}
+  <section class="card">
+    <div class="profile-head"><img class="avatar" src="${st.img}" alt="${esc(st.alt)}" style="object-position:${st.pos}">
+      <div><h2 style="font-size:20px">Mira</h2><p class="small">Teacher · writer · dreamer</p><p class="small">Wearing: ${esc(item(S.wearing)?.name || st.outfit)}</p></div></div>
+    <div class="stats">
+      <div class="stat"><b>${S.level}</b><span><i data-lucide="star"></i>Level</span></div>
+      <div class="stat"><b>${S.done}</b><span><i data-lucide="list-checks"></i>Tasks done</span></div>
+      <div class="stat"><b>${S.streak} days</b><span><i data-lucide="flame"></i>Current streak</span></div>
+      <div class="stat"><b>${S.best} days</b><span><i data-lucide="trophy"></i>Best streak</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2 style="font-size:17px">Life chapters</h2>
+    <div class="timeline">${STAGES.map((s, i) => { const cls = S.level > s.to ? "done" : s === st ? "now" : "";
+      const future = S.level < s.from;
+      return `<div class="tl ${cls}"><div class="node"><i></i>${i < STAGES.length - 1 ? "<b></b>" : ""}</div><div class="txt"><div class="tl-row"><img class="tl-img ${future ? "future" : ""}" src="${s.img}" alt="${future ? "A glimpse of a future chapter" : esc(s.alt)}" style="object-position:${s.pos}"><div><p class="small">Levels ${s.from}–${s.to}</p><h3>${esc(s.name)}</h3><q>${esc(s.quote)}</q></div></div></div></div>`; }).join("")}</div>
+  </section>
+  <section class="card">
+    <div class="section-title"><h2>Achievements</h2><span class="small">${ach.filter(a => a.on).length}/${ach.length}</span></div>
+    <div class="badges">${ach.map(a => `<div class="badge ${a.on ? "" : "locked"}"><div class="b"><i data-lucide="${a.on ? a.icon : "lock"}"></i></div>${a.name}</div>`).join("")}</div>
+  </section>
+  <section class="card">
+    <h2 style="font-size:17px">Collections</h2>
+    <div class="collect">
+      <div><b>${S.room.books}</b><small>Books</small></div>
+      <div><b>${S.room.pages}</b><small>Manuscripts</small></div>
+      <div><b>${S.owned.length}</b><small>Keepsakes</small></div>
+      <div><b>${Math.floor(S.room.academic / 3)}</b><small>Certificates</small></div>
+    </div>
+  </section>
+  <button class="btn ghost" data-reset><i data-lucide="rotate-ccw"></i>Start her story over</button>`;
+}
+
+const SCREENS = { home: Home, tasks: Tasks, calendar: Calendar, room: Room, shop: Shop, profile: Profile };
+let lastTab;
+function render() {
+  const v = $("#view");
+  const keep = lastTab === S.tab ? v.scrollTop : 0;
+  v.innerHTML = SCREENS[S.tab]();
+  v.classList.toggle("fade-in", lastTab !== S.tab);
+  v.scrollTop = keep; lastTab = S.tab;
+  document.querySelectorAll("nav.tabbar button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+  icons();
+  const say = $("#say"); if (say) typeLine(say, line());
+}
+
+/* ---------- Events ---------- */
+let newCat = "reading";
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, [data-go]"); if (!b) { if (e.target === $("#scrim")) closeSheet(); return; }
+  const d = b.dataset;
+  if (d.tab) { S.tab = d.tab; decorating = false; save(); render(); }
+  else if (d.go) { S.tab = d.go; save(); render(); }
+  else if (d.complete) complete(+d.complete, b);
+  else if (d.talk !== undefined) typeLine($("#say"), line());
+  else if (d.ttab) { S.taskTab = d.ttab; save(); render(); }
+  else if (d.cat) { newCat = d.cat; document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b)); if ($("#effect")) $("#effect").textContent = CATS[newCat].effect + "."; }
+  else if (d.newday !== undefined) { S.tasks.forEach(t => { if (t.when === "daily") t.done = false; }); S.streak++; S.best = Math.max(S.best, S.streak); save(); toast(`<i data-lucide="sunrise"></i>A fresh morning. Streak: ${S.streak}`); render(); }
+  else if (d.day) { S.selDay = +d.day; render(); }
+  else if (d.decorate !== undefined) { decorating = !decorating; render(); }
+  else if (d.slot) {
+    const slot = SLOTS.find(s => s.id === d.slot), fits = S.owned.map(item).filter(i => i.slot === slot.id);
+    openSheet(`<div class="grab"></div><h2 id="sheet-title" class="title">${slot.label}</h2>
+      ${fits.length ? `<div class="pick-list">${fits.map(i => `<button data-place="${slot.id}:${i.id}"><span class="cat cat-reading"><i data-lucide="${i.icon}"></i></span>${esc(i.name)}${S.placed[slot.id] === i.id ? " · placed" : ""}</button>`).join("")}
+        ${S.placed[slot.id] ? `<button data-place="${slot.id}:"><span class="cat cat-organization"><i data-lucide="package"></i></span>Put away</button>` : ""}</div>`
+        : `<p class="small">Nothing for this spot yet. The shop has a few ideas.</p><button class="btn" data-go="shop" data-close>Visit the shop</button>`}`);
+  }
+  else if (d.place) { const [s, id] = d.place.split(":"); if (id) S.placed[s] = id; else delete S.placed[s]; save(); closeSheet(); render(); }
+  else if (d.jump) setLevel(+d.jump);
+  else if (d.scat) { S.shopCat = d.scat; save(); render(); }
+  else if (d.buy) buy(d.buy);
+  else if (d.wear) { S.wearing = d.wear; save(); toast(`<i data-lucide="shirt"></i>Mira loves it`); render(); }
+  else if (d.reset !== undefined) { S = fresh(); save(); render(); }
+  if (d.close !== undefined) closeSheet();
+});
+document.addEventListener("click", e => {
+  if (e.target.matches("[data-talk-room]")) { const p = $("#roomSay"); p.classList.add("show"); typeLine(p, line()); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeSheet();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"][data-go]')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "lvl") $("#lvlOut").textContent = e.target.value; });
+document.addEventListener("change", e => { if (e.target.id === "lvl") setLevel(+e.target.value); });
+document.addEventListener("submit", e => {
+  if (window.MLL_V4_HANDLES) return;
+  if (e.target.id !== "addForm") return; e.preventDefault();
+  const name = $("#tname").value.trim().slice(0, 60); if (!name) return;
+  const base = { daily: [15, 10], weekly: [50, 30], monthly: [120, 70] }[S.taskTab];
+  S.tasks.push({ id: S.nextId++, name, cat: newCat, when: S.taskTab, xp: base[0], coins: base[1], done: false });
+  save(); toast(`<i data-lucide="plus"></i>Added. Mira believes in this one.`); render();
+});
+
+render();
+</script>
+
+<style>
+.onboard-wrap{position:absolute;inset:0;background:var(--bg);z-index:25;overflow:auto;padding:26px 22px 34px;display:flex;flex-direction:column;gap:18px}
+.ob-progress{height:7px;background:#ded4ea;border-radius:99px;overflow:hidden}.ob-progress i{display:block;height:100%;background:var(--lilac)}
+.ob-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit;color:var(--ink);min-height:52px}
+
+.focus-scene{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:16/9;background:var(--lilac-soft);isolation:isolate}
+.focus-scene .focus-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:focusDrift 18s ease-in-out infinite alternate}
+.focus-scene:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#49333c18,#49333c00 55%),linear-gradient(0deg,#49333c45,transparent 45%);pointer-events:none}
+.focus-mira-card{position:absolute;z-index:2;left:8%;bottom:0;height:88%;width:32%;overflow:hidden;border-radius:48% 48% 12px 12px;background:#f5ebdf88;box-shadow:0 8px 18px #49333c30}
+.focus-mira-card img{width:100%;height:100%;object-fit:cover;object-position:top}
+.focus-prop{position:absolute;z-index:3;right:11%;top:16%;width:48px;height:48px;display:grid;place-items:center;border-radius:17px;background:#fbf8fee8;color:var(--lilac);box-shadow:var(--shadow);animation:propFloat 4s ease-in-out infinite}
+.focus-prop svg{width:27px;height:27px}
+.focus-scene-label{position:absolute;z-index:3;left:46%;bottom:12%;color:white;font-weight:800;text-shadow:0 2px 8px #49333caa}
+@keyframes focusDrift{to{transform:scale(1.08) translateX(-1.5%);filter:saturate(1.04) brightness(1.03)}}
+@keyframes propFloat{50%{transform:translateY(-5px)}}
+
+.focus-clock{font-family:Fredoka;font-size:54px;text-align:center;color:var(--lilac);font-variant-numeric:tabular-nums}
+.room-avatar{position:absolute;z-index:2;left:50%;bottom:3%;height:58%;max-width:42%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 9px 8px #49333c38);animation:roomBreath 4s ease-in-out infinite}
+@keyframes roomBreath{50%{transform:translateX(-50%) scaleY(1.012)}}
+</style>
+<script>
+window.MLL_V4_HANDLES=true;
+const MLL_KEY="my-little-life-v4";
+const PASSIONS=["Writing","Drawing","Design","Music","Photography & film","Cooking","Fitness & sports","Reading","Entrepreneurship","Science & learning","Teaching","Travel"];
+let obStep=0,obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};
+let focusRemaining=1500,focusRunning=false,focusTimer=null,focusAudio=null,focusNodes=[];
+let selectedDate=new Date().toISOString().slice(0,10),calendarMonth=new Date();calendarMonth.setDate(1);
+const isoNow=()=>new Date().toISOString().slice(0,10);
+const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);};
+const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const passionsDaily={
+"Writing":["Write for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Drawing":["Draw for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Design":["Practice design for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Music":["Practice music for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Photography & film":["Create for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Cooking":["Practice a cooking skill for 20 minutes","Take a 15-minute walk","Do something just for fun"],
+"Fitness & sports":["Practice a fitness skill for 20 minutes","Take a 15-minute walk","Do something just for fun"],
+"Reading":["Read with focus for 20 minutes","Take a 15-minute walk","Do something just for fun"],
+"Entrepreneurship":["Build your idea for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
+"Science & learning":["Study a science topic for 20 minutes","Take a 15-minute walk","Do something just for fun"],
+"Teaching":["Practice teaching for 20 minutes","Take a 15-minute walk","Do something just for fun"],
+"Travel":["Research a destination for 20 minutes","Take a 15-minute walk","Do something just for fun"]};
+const weeklyFor=p=>["Practice "+p.toLowerCase()+" three times","Study someone you admire in "+p.toLowerCase(),"Review your progress in "+p.toLowerCase()];
+const monthlyFor=p=>["Learn one new skill in "+p.toLowerCase(),"Finish a small "+p.toLowerCase()+" project","Share your "+p.toLowerCase()+" with someone"];
+const allItems=[
+["cardigan","Burgundy cardigan","Clothes",0,1,"shirt","outfit"],["lamp","Table lamp","Furniture",30,1,"lamp","desk"],["plant","Little pothos","Decor",20,1,"sprout","window"],["journals","Journal stack","Decor",25,2,"notebook","desk"],["casual","Tee & jeans","Clothes",40,2,"shirt","outfit"],["shelf","Basic bookshelf","Furniture",70,3,"library","shelf"],["rug","Woven rug","Decor",55,4,"grid-2x2","floor"],["vase","Vase of daisies","Decor",35,4,"flower-2","desk"],["raincoat","Sage raincoat","Clothes",60,5,"umbrella","outfit"],["lights","Fairy lights","Decor",45,6,"sparkles","wall"],["mug","Cozy mug","Decor",25,7,"coffee","desk"],["pen","Fountain pen","Writer",50,8,"pen-tool","desk"],["throw","Knitted throw","Decor",60,8,"bed","floor"],["cushion","Floor cushion","Decor",40,9,"sofa","floor"],["candle","Vanilla candle","Decor",30,10,"flame","desk"],["map","World map","Decor",90,11,"map","wall"],["passport","Passport","Academic",80,11,"plane","desk"],["uniposter","University poster","Academic",70,11,"graduation-cap","wall"],["monstera","Monstera in a blush pot","Decor",85,12,"sprout","floor"],["pframe","Photo frame","Decor",50,13,"image","wall"],["stool","Plant step stool","Furniture",65,14,"armchair","floor"],["drafts","Draft pages","Writer",65,15,"files","desk"],["matcha","Matcha set","Decor",75,16,"coffee","desk"],["globe","Study globe","Academic",90,18,"globe","desk"],["labcoat","Lab coat","Clothes",140,21,"flask-conical","outfit"],["desk2","Study desk upgrade","Furniture",180,21,"lamp-desk","desk"],["labbook","Lab notebooks","Academic",110,21,"notebook-pen","shelf"],["cat","Cat friend","Decor",150,23,"cat","floor"],["floral","Floral summer dress","Clothes",180,26,"flower","outfit"],["gradcap","Graduation cap","Academic",120,28,"graduation-cap","shelf"],["microscope","Microscope","Academic",200,30,"microscope","desk"],["record","Record player","Furniture",190,31,"disc-3","desk"],["print","Art print","Decor",110,33,"image","wall"],["sundress","Riviera sundress","Clothes",210,35,"sun","outfit"],["teaset","Tea set","Decor",95,38,"coffee","desk"],["cert","Framed certificate","Academic",160,40,"award","wall"],["blazer","Soft blazer","Clothes",220,41,"briefcase","outfit"],["sofa","Cozy sofa","Furniture",280,43,"sofa","floor"],["badge","Conference badge","Academic",120,45,"badge-check","wall"],["whitesuit","White office suit","Clothes",260,45,"shirt","outfit"],["lamp2","Brass reading lamp","Furniture",150,48,"lamp","desk"],["vine","Hanging vine","Decor",120,53,"sprout","wall"],["typewriter","Mint typewriter","Writer",230,55,"keyboard","desk"],["notes","Research notes","Academic",100,58,"notebook-text","desk"],["dress","Linen author dress","Clothes",300,61,"scissors","outfit"],["armchair","Reading armchair","Furniture",260,61,"armchair","floor"],["manuscript","Manuscript box","Writer",240,61,"archive","shelf"],["bigrug","Plush rug","Decor",170,68,"grid-2x2","floor"],["book","Her first book","Writer",350,70,"book-heart","shelf"],["trench","Leather trench & boots","Clothes",340,72,"shirt","outfit"],["award","Writer's award","Writer",260,78,"trophy","shelf"],["ladder","Library ladder","Furniture",400,81,"ladder","shelf"],["gold","Golden lamp","Furniture",320,88,"lamp","desk"],["dream","Dream bookshelf","Furniture",420,95,"book-open","shelf"]];
+S=fresh();try{const saved=localStorage.getItem(MLL_KEY);if(saved)S={...fresh(),...JSON.parse(saved)};}catch(e){}
+if(S.profile){STAGES[0].name=(S.profile.job||"Dreamer")+". "+(S.profile.passion||"Passion")+". Many dreams.";STAGES[0].quote=STAGES[0].name;STAGES[4].name=S.profile.future||"Living the Dream";STAGES[4].quote=STAGES[4].name;}
+
+CATS.leisure={icon:"heart",label:"Leisure",effect:"Rest gives Mira energy and joy"};
+SHOP.splice(0,SHOP.length,...allItems.map(x=>({id:x[0],name:x[1],cat:x[2],price:x[3],lv:x[4],icon:x[5],slot:x[6]})));
+function renderOnboarding(){
+ const labels=["What's your name?","How old are you?","How do you identify?","What do you do or study?","What's your passion?","What's your craziest, most brilliant dream?","How do you look when you achieve it? Who will you be?"];
+ const keys=["name","age","identity","job","passion","dream","future"],options=[[],["Under 18","18–24","25–34","35–44","45+"],["Woman","Man","Non-binary","Prefer not to say"],["Student","Education & teaching","Health & care","Technology & engineering","Business & finance","Arts & design","Science & research","Law & public service","Service & hospitality","Still figuring it out"],PASSIONS];
+ const key=keys[obStep],val=obData[key]||"";
+ let control="";
+ if(obStep>=1&&obStep<=4)control="<select class='ob-input' id='ob-select'><option value=''>Choose one…</option>"+options[obStep].map(o=>"<option "+(val===o?"selected":"")+" value='"+safe(o)+"'>"+safe(o)+"</option>").join("")+"</select>";
+ else control="<textarea class='ob-input' id='ob-text' rows='"+(obStep===0?1:4)+"' maxlength='"+(obStep===0?30:200)+"' placeholder='"+(obStep===0?"Your name…":obStep===5?"The dream you're holding close…":"What do you wear, where do you live, how does it feel?")+"'>"+safe(val)+"</textarea>";
+ $("#view").innerHTML="<div class='onboard-wrap'><div class='row between'><b class='eyebrow'>MIRA'S LITTLE LIFE</b><span class='small'>"+(obStep+1)+" of 7</span></div><div class='ob-progress'><i style='width:"+((obStep+1)/7*100)+"%'></i></div><div class='card'><b>Hi! I'm Mira. Let's build this together. 💜</b></div><h1 class='title'>"+labels[obStep]+"</h1>"+(obStep===4?"<p class='small'>The thing you love and maybe haven't let grow yet.</p>":"")+control+"<div class='row between' style='margin-top:auto'><button class='btn ghost' data-ob-back "+(obStep===0?"disabled":"")+">Back</button><button class='btn' data-ob-next>"+(obStep===6?"Create my path":"Next")+"</button></div></div>";
+}
+function finishSetup(){
+ const p=obData.passion,daily=passionsDaily[p]||passionsDaily.Writing;
+ S.profile={...obData,name:obData.name.trim()};STAGES[0].name=obData.job+". "+obData.passion+". Many dreams.";STAGES[0].quote=obData.job+". "+obData.passion+". Many dreams.";STAGES[4].name=obData.future;STAGES[4].quote=obData.future;let id=1;
+ S.tasks=daily.map((n,i)=>({id:id++,name:n,cat:i===2?"leisure":i===1?"exercise":(p==="Writing"?"writing":p==="Reading"?"reading":"study"),when:"daily",date:isoNow(),xp:15,coins:10,done:false}));
+ weeklyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"weekly",date:weekKey(),xp:50,coins:30,done:false}));
+ monthlyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"monthly",date:isoNow().slice(0,7),xp:120,coins:70,done:false}));
+ const year=new Date().getFullYear()+(new Date().getMonth()>=10?1:0);
+ S.goals=[{id:1,name:obData.dream,target:36,progress:0,year:year,type:"annual"}];
+ monthlyFor(p).forEach((n,i)=>S.goals.push({id:i+2,name:n,target:1,progress:0,year:year,type:"monthly"}));
+ S.onboarded=true;S.showWelcome=true;S.tab="home";S.lastActive=isoNow();save();render();
+}
+function fmtTime(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+FocusScreen=function(){
+ const names={read:"Read",study:"Study",write:"Write",cook:"Cook",exercise:"Move",work:"Work",rest:"Rest"},icons={read:"book-open",study:"graduation-cap",write:"pen-line",cook:"cooking-pot",exercise:"footprints",work:"briefcase-business",rest:"coffee"},act=S.focusActivity||"read",mins=S.focusMinutes||25,room=roomOf(S.level),stage=stageOf(S.level),p=S.profile||{};
+ return header("A gentle moment with Mira","Focus")+"<section class='card'><p class='small'>What do you want to focus on?</p><div class='seg'>"+Object.keys(names).map(k=>"<button data-focus-act='"+k+"' aria-pressed='"+(act===k)+"'>"+names[k]+"</button>").join("")+"</div><div class='focus-scene'><img class='focus-bg' src='"+room.img+"' alt='Mira’s cozy room'><div class='focus-mira-card'><img src='media/avatar_cardigan.webp' alt='Mira keeping you company'></div><div class='focus-prop'><i data-lucide='"+icons[act]+"'></i></div><span class='focus-scene-label'>"+safe(p.name||"You")+" · "+names[act]+" with Mira</span><span class='focus-particle' style='position:absolute;z-index:2;left:62%;top:25%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff'></span><span class='focus-particle' style='position:absolute;z-index:2;left:80%;top:60%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff'></span></div><div class='seg'>"+[15,25,50].map(n=>"<button data-focus-min='"+n+"' aria-pressed='"+(mins===n)+"'>"+n+" min</button>").join("")+"</div><div class='focus-clock' id='focus-clock'>"+fmtTime(focusRemaining)+"</div><p class='small' style='text-align:center'>"+(focusRunning?"One breath, one moment at a time.":"Your time belongs to you.")+"</p><div class='row'><button class='btn' data-focus-toggle style='flex:1'>"+(focusRunning?"Stop":"Start focusing")+"</button><button class='btn ghost' data-focus-music>"+(S.musicOn?"Music on":"Music off")+"</button></div></section><p class='small'>The room and Mira artwork changes with your chapter. A completed session earns XP equal to its minutes. Music is generated on this device and works offline.</p>";
+};
+SCREENS.focus=FocusScreen;
+let focusMaster=null;
+function stopMusic(){if(!focusAudio)return;const ctx=focusAudio,nodes=[...focusNodes];focusNodes=[];if(focusMaster){try{focusMaster.gain.setTargetAtTime(0,ctx.currentTime,.18);}catch(e){}}focusMaster=null;focusAudio=null;setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});ctx.close().catch(()=>{});},450);}
+function playMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;focusAudio=new AC();const filter=focusAudio.createBiquadFilter();filter.type="lowpass";filter.frequency.value=760;filter.Q.value=.7;const gain=focusAudio.createGain();gain.gain.setValueAtTime(0,focusAudio.currentTime);gain.gain.setTargetAtTime(.026,focusAudio.currentTime,.75);gain.connect(filter);filter.connect(focusAudio.destination);focusMaster=gain;[110,164.81,220].forEach((f,i)=>{const o=focusAudio.createOscillator();o.type=i===1?"triangle":"sine";o.frequency.value=f;o.connect(gain);o.start();focusNodes.push(o);});focusAudio.resume?.();}catch(e){console.warn("Music unavailable",e);}}
+function finishFocus(){clearInterval(focusTimer);focusTimer=null;focusRunning=false;const n=S.focusMinutes||25;S.xp+=n;S.coins+=Math.floor(n*.6);S.done++;S.completedDates.push(isoNow());while(S.xp>=xpNeed(S.level)&&S.level<100){S.xp-=xpNeed(S.level);S.level++;}focusRemaining=n*60;stopMusic();save();toast("Focus complete · +"+n+" XP");render();}
+function startFocus(){if(focusRunning){focusRunning=false;clearInterval(focusTimer);focusTimer=null;stopMusic();render();return;}focusRunning=true;if(focusRemaining<=0)focusRemaining=(S.focusMinutes||25)*60;if(S.musicOn)playMusic();focusTimer=setInterval(()=>{focusRemaining--;const el=$("#focus-clock");if(el)el.textContent=fmtTime(focusRemaining);if(focusRemaining<=0)finishFocus();},1000);render();}
+const oldRender=render;
+render=function(){
+ if(!S.onboarded){document.querySelector("nav.tabbar").style.display="none";renderOnboarding();return;}
+ if(S.showWelcome){document.querySelector("nav.tabbar").style.display="none";const p=S.profile||{};$("#view").innerHTML="<div class='onboard-wrap'><span class='eyebrow'>MIRA'S LITTLE LIFE</span><div class='ob-progress'><i style='width:100%'></i></div><div class='card'><h1 class='title'>"+safe(p.name||"Dreamer")+", this is how we get there.</h1><p>"+safe(p.dream||"Your dream")+"</p><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p></div><section class='card'><h2>Your first steps</h2>"+(S.tasks||[]).map(t=>"<div class='goal-row'><span>"+safe(t.name)+"</span><span class='small'>"+t.when+"</span></div>").join("")+"</section><section class='card'><h2>Your future</h2><p>"+safe(p.future||"")+"</p></section><button class='btn' data-start-story>Start my story</button></div>";icons();return;}
+ document.querySelector("nav.tabbar").style.display="flex";
+ const view=$("#view"),fn=SCREENS[S.tab]||Home;view.innerHTML=fn();icons();
+ document.querySelectorAll("nav.tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+};
+SCREENS.focus=FocusScreen;
+function taskRow(t){const c=CATS[t.cat]||CATS.leisure;return "<div class='task "+(t.done?"done":"")+"'><div class='cat'><i data-lucide='"+c.icon+"'></i></div><div class='t-body'><div class='t-name'>"+safe(t.name)+"</div><div class='rewards'><span>"+t.xp+" XP</span><span>"+t.coins+" coins</span><span>"+c.label+"</span></div></div><button class='check' data-complete='"+t.id+"' "+(t.done?"disabled":"")+"><i data-lucide='check'></i></button></div>";}
+const oldTasks=Tasks;
+Tasks=function(){
+ const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===weekKey():t.date===isoNow().slice(0,7)));
+ return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+(tab==="daily"?date:tab==="weekly"?"This week":"This month")+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(taskRow).join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><p class='small' id='effect'>Choose a category to see its effect.</p><button class='btn' type='submit'>Add task</button></form></section>";
+};
+function Calendar(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let cells=["S","M","T","W","T","F","S"].map(x=>"<div class='dow'>"+x+"</div>").join("");
+ for(let i=0;i<first;i++)cells+="<div></div>";
+ for(let d=1;d<=days;d++){const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),has=S.tasks.some(t=>t.date===iso);cells+="<button class='day "+(iso===isoNow()?"today ":"")+(iso===selectedDate?"sel":"")+"' data-cal-date='"+iso+"'>"+d+"<span class='dots'>"+(has?"<i class='d-writing'></i>":"")+"</span></button>";}
+ return header("Look how far you've come",calendarMonth.toLocaleDateString("en-US",{month:"long",year:"numeric"}))+"<section class='card'><div class='row between'><button class='btn ghost' data-month='-1'>‹</button><b>"+calendarMonth.toLocaleDateString("en-US",{month:"long",year:"numeric"})+"</b><button class='btn ghost' data-month='1'>›</button></div><div class='cal-grid'>"+cells+"</div></section><section class='card'><h2>"+selectedDate+"</h2><p class='small'>"+S.tasks.filter(t=>t.date===selectedDate).length+" planned tasks</p><button class='btn' data-plan-date>Plan a task for this day</button></section><section class='card'><h2>Yearly dream</h2>"+S.goals.map(g=>"<div class='goal-row'><div style='flex:1'><b>"+safe(g.name)+"</b><div class='bar'><i style='width:"+Math.min(100,g.progress/g.target*100)+"%'></i></div><small>"+g.progress+"/"+g.target+" steps</small></div><button class='btn ghost' data-goal='"+g.id+"'>+1</button></div>").join("")+"</section>";
+}
+SCREENS.calendar=Calendar;
+function iconEmoji(icon){return ({lamp:"💡",sprout:"🪴",notebook:"📓",shirt:"👗",library:"📚",coffee:"☕",flower:"🌼",sofa:"🛋️",globe:"🌐",cat:"🐈",microscope:"🔬",book:"📕",pen:"🖋️",archive:"📦",trophy:"🏆",flame:"🕯️",sparkles:"✨",plane:"✈️",award:"🏅",map:"🗺️"})[icon]||"✧";}
+Room=function(){
+ const st=stageOf(S.level),r=roomOf(S.level),positions=S.roomPositions||{},placedIds=Object.values(S.placed||{}),tray=(S.owned||[]).map(item).filter(it=>it&&it.slot!=="outfit"&&!placedIds.includes(it.id));
+ return header("Chapter "+st.n+" · "+safe(st.name),"Mira's room")+"<section class='room room-depth-stage' id='room-stage'><img src='"+r.img+"' alt='Mira room' style='width:100%;aspect-ratio:4/3;object-fit:cover'><div class='room-depth'></div><img class='room-avatar' src='media/avatar_cardigan.webp' alt='Mira'>"+Object.entries(S.placed).map(([slot,id],i)=>{const pos=positions[id]||{x:18+(i*17)%70,y:36+(i*13)%45};const scale=(.78+pos.y/100*.36).toFixed(2);return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+safe(item(id)?.name||"Room item")+"'>"+iconEmoji(item(id)?.icon||"sparkles")+"</button>";}).join("")+"</section><div class='row'><button class='btn "+(decorating?"sage":"")+"' data-decorate style='flex:1'>"+(decorating?"Done decorating":"Decorate")+"</button><button class='btn ghost' data-go='shop'>Shop</button></div>"+(tray.length?"<section class='card'><h2>Ready to place</h2><p class='small'>Your little finds, waiting for a home.</p><div class='seg'>"+tray.map(it=>"<button data-place-item='"+it.id+"'>"+iconEmoji(it.icon)+" "+safe(it.name)+" · Place</button>").join("")+"</div></section>":"")+"<section class='card'><h2>What your days built</h2><div class='ledger'><div>📚<b>"+S.room.books+"</b><small>Books</small></div><div>✍️<b>"+S.room.pages+"</b><small>Pages</small></div><div>🎓<b>"+S.room.academic+"</b><small>Academic</small></div><div>💗<b>"+S.room.energy+"%</b><small>Energy</small></div><div>✨<b>"+S.room.tidy+"%</b><small>Cozy</small></div></div></section>";
+};
+function Profile(){
+ const p=S.profile||"",st=stageOf(S.level);
+ return header("Your story so far","Me")+"<section class='card'><div class='profile-head'><img class='avatar' src='"+st.img+"' alt='Mira'><div><h2>"+safe(p.name||"Mira")+"</h2><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p></div></div><div class='stats'><div class='stat'><b>"+S.level+"</b><span>Level</span></div><div class='stat'><b>"+S.done+"</b><span>Tasks done</span></div><div class='stat'><b>"+S.streak+"</b><span>Current streak</span></div><div class='stat'><b>"+S.best+"</b><span>Best streak</span></div></div><h3>Your dream</h3><p>"+safe(p.dream||"")+"</p></section><section class='card'><h2>Reminders & music</h2><p class='small'>Android may delay reminders; exact delivery time is not guaranteed.</p><button class='btn' data-notify-enable>Turn on reminders</button><button class='btn ghost' data-notify-test>Send a test</button></section><section class='card'><h2>App files</h2><button class='btn ghost' data-check-files>Check app files</button><p id='file-check-result' class='small'></p></section><button class='btn ghost' data-reset>Start over</button>";
+}
+SCREENS.profile=Profile;
+
+function syncReminderState(){
+ const p=S.profile||{},state={name:p.name||"friend",identity:p.identity||"",dream:p.dream||"",streak:S.streak||0,lastOpen:S.lastOpen||Date.now(),completedDates:S.completedDates||[],tasks:(S.tasks||[]).filter(t=>t.when==="daily"&&t.date===isoNow()).map(t=>({name:t.name,done:!!t.done}))};
+ const message=()=>navigator.serviceWorker?.controller?.postMessage({type:"MLL_STATE",state});
+ if(!("serviceWorker"in navigator))return;
+ if(navigator.serviceWorker.controller)message();
+ else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"MLL_STATE",state})).catch(()=>{});
+}
+
+function updateDaily(){
+ const today=isoNow(),last=S.lastActive||today;
+ if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
+ if(weekKey(last)!==weekKey(today))S.tasks.forEach(t=>{if(t.when==="weekly"){t.done=false;t.date=weekKey(today);}});
+ if(last.slice(0,7)!==today.slice(0,7)){S.tasks.forEach(t=>{if(t.when==="monthly"){t.done=false;t.date=today.slice(0,7);}});S.goals.forEach(g=>{if(g.type==="monthly")g.progress=0;});}
+ save();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.startStory!==undefined){S.showWelcome=false;save();render();return;}
+ if(d.calToday!==undefined){selectedDate=isoNow();calendarMonth=new Date();calendarMonth.setDate(1);render();return;}
+ if(d.mood){S.journal=S.journal||{};S.journal[selectedDate]=S.journal[selectedDate]||{mood:"",gratitude:""};S.journal[selectedDate].mood=d.mood;save();render();return;}
+ if(d.deleteGoal){S.goals=S.goals.filter(g=>g.id!==Number(d.deleteGoal));save();render();return;}
+ if(d.editTask){const t=S.tasks.find(x=>x.id===Number(d.editTask));if(t){openSheet("<div class='grab'></div><h2>Edit task</h2><form id='editTaskForm' data-edit-id='"+t.id+"' class='add-form'><input class='field' name='task-name' maxlength='60' value='"+safe(t.name)+"' required><input class='field' name='task-date' type='date' value='"+(t.when==="monthly"?isoNow():t.date)+"'><select class='field' name='task-cat'>"+Object.entries(CATS).map(([k,c])=>"<option value='"+k+"' "+(t.cat===k?"selected":"")+">"+c.label+"</option>").join("")+"</select><button class='btn' type='submit'>Save changes</button></form><button class='btn ghost' data-close-sheet>Cancel</button>");}return;}
+
+ if(d.obBack!==undefined){obStep=Math.max(0,obStep-1);render();return;}
+ if(d.obNext!==undefined){const key=["name","age","identity","job","passion","dream","future"][obStep],v=$("#ob-select")?$("#ob-select").value:$("#ob-text").value;obData[key]=v.trim();if(!obData[key]){toast("Please answer before continuing");return;}if(obStep<6){obStep++;render();}else finishSetup();return;}
+ if(d.focusAct){S.focusActivity=d.focusAct;render();return;}
+ if(d.focusMin){S.focusMinutes=+d.focusMin;focusRemaining=+d.focusMin*60;render();return;}
+ if(d.focusToggle!==undefined){startFocus();return;}
+ if(d.focusMusic!==undefined){S.musicOn=!S.musicOn;if(S.musicOn&&focusRunning)playMusic();else stopMusic();save();render();return;}
+ if(d.taskDay){const dt=new Date(selectedDate+"T12:00:00");dt.setDate(dt.getDate()+Number(d.taskDay));selectedDate=dt.toISOString().slice(0,10);render();return;}
+ if(d.taskToday!==undefined){selectedDate=isoNow();render();return;}
+ if(d.calDate){selectedDate=d.calDate;render();return;}
+ if(d.month){calendarMonth.setMonth(calendarMonth.getMonth()+Number(d.month));render();return;}
+ if(d.planDate!==undefined){S.tab="tasks";S.taskTab="daily";render();return;}
+ if(d.goal){const g=S.goals.find(x=>x.id===Number(d.goal));if(g&&g.progress<g.target){g.progress=Math.min(g.target,g.progress+1);if(g.type==="monthly"&&g.progress===g.target){const annual=S.goals.find(x=>x.type==="annual"&&x.year===g.year);if(annual){annual.progress=Math.min(annual.target,annual.progress+1);if(annual.progress===annual.target){S.xp+=100;S.coins+=50;}}}else if(g.type!=="monthly"&&g.progress===g.target){S.xp+=100;S.coins+=50;}save();render();}return;}
+ if(d.notifyEnable!==undefined){if("Notification"in window)Notification.requestPermission().then(async p=>{if(p!=="granted"){toast("Notification permission not granted");return;}syncReminderState();try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){await reg.periodicSync.register("mll-reminders",{minInterval:12*60*60*1000});toast("Reminders enabled. Android chooses the delivery time.");}else toast("Notifications enabled. Background reminders depend on browser support.");}catch(e){toast("Notifications enabled; background scheduling is not available here.");}});else toast("Notifications are not supported in this browser");return;}
+ if(d.notifyTest!==undefined){if("Notification"in window&&Notification.permission==="granted")navigator.serviceWorker.ready.then(r=>r.showNotification("Mira misses you",{body:"Your dream is still waiting. One small thing today keeps it alive.",icon:"icon-192.png"}));else toast("Turn on reminders first");return;}
+ if(d.checkFiles!==undefined){const out=$("#file-check-result"),files=["index.html","manifest.json","service-worker.js","fonts.css","lucide.min.js","icon-192.png","icon-512.png"];Promise.all(files.map(f=>fetch(f,{method:"HEAD"}).then(r=>({f,ok:r.ok})).catch(()=>({f,ok:false})))).then(a=>{const missing=a.filter(x=>!x.ok).map(x=>x.f);if(out)out.textContent=missing.length?"Missing: "+missing.join(", "):"Core files present. Media inventory is separate.";});return;}
+ if(d.closeSheet!==undefined){closeSheet();return;}
+ if(d.roomItem){if(suppressRoomClick){suppressRoomClick=false;return;}const id=d.roomItem;openSheet("<div class='grab'></div><h2 id='sheet-title'>"+safe(item(id)?.name||"Item")+"</h2><button class='btn' data-put-away='"+id+"'>Put away</button>");return;}
+ if(d.putAway){Object.keys(S.placed).forEach(k=>{if(S.placed[k]===d.putAway)delete S.placed[k];});save();closeSheet();render();return;}
+ if(d.reset!==undefined){S=fresh();obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};obStep=0;save();render();return;}
+});
+document.addEventListener("input",e=>{if(e.target.id==="gratitude"){S.journal=S.journal||{};const day=e.target.dataset.journalDate;S.journal[day]=S.journal[day]||{mood:"",gratitude:""};S.journal[day].gratitude=e.target.value;save();}});
+document.addEventListener("submit",e=>{if(e.target.id==="goalForm"){e.preventDefault();const name=$("#goal-name").value.trim(),target=Number($("#goal-target").value);if(!name||!target)return;S.goals.push({id:Date.now(),name,target,progress:0,year:calendarMonth.getFullYear(),type:"annual"});save();render();return;}if(e.target.id==="editTaskForm"){e.preventDefault();const id=Number(e.target.dataset.editId),t=S.tasks.find(x=>x.id===id);if(!t)return;t.name=e.target.elements["task-name"].value.trim();t.date=t.when==="monthly"?e.target.elements["task-date"].value.slice(0,7):e.target.elements["task-date"].value;if(t.when==="weekly")t.date=weekKey();t.cat=e.target.elements["task-cat"].value;save();closeSheet();render();return;}
+
+ if(e.target.id!=="addForm")return;e.preventDefault();const name=$("#tname").value.trim();if(!name)return;const cat=document.querySelector("[data-cat][aria-pressed=true]")?.dataset.cat||"reading",date=$("#task-date")?.value||selectedDate,tab=S.taskTab||"daily",rewards=tab==="daily"?[15,10]:tab==="weekly"?[50,30]:[120,70];S.tasks.push({id:Date.now(),name,cat,when:tab,date:tab==="monthly"?date.slice(0,7):tab==="weekly"?weekKey():date,xp:rewards[0],coins:rewards[1],done:false});if(tab==="daily")selectedDate=date;save();render();
+});
+const priorBuy=buy;buy=function(id){const it=item(id);if(!it||S.owned.includes(id)||S.coins<it.price||S.level<it.lv)return;S.coins-=it.price;S.owned.push(id);if(it.slot==="outfit")S.wearing=id;else if(!S.placed[it.slot])S.placed[it.slot]=id;save();toast(it.name+" is on its way home");render();};
+complete=function(id,el){const t=S.tasks.find(x=>x.id===id);if(!t||t.done)return;t.done=true;S.done++;S.coins+=t.coins;S.xp+=t.xp;S.completedDates.push(isoNow());if(t.cat==="reading")S.room.books++;if(t.cat==="writing")S.room.pages++;if(t.cat==="study")S.room.academic++;if(t.cat==="exercise"||t.cat==="leisure")S.room.energy=Math.min(100,S.room.energy+6);while(S.xp>=xpNeed(S.level)&&S.level<100){S.xp-=xpNeed(S.level);S.level++;}save();toast("+"+t.xp+" XP · +"+t.coins+" coins");render();};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-put-away]");if(b){Object.keys(S.placed).forEach(k=>{if(S.placed[k]===b.dataset.putAway)delete S.placed[k];});save();closeSheet();render();}});
+updateDaily();
+
+/* Final interaction polish */
+Tasks=function(){
+ const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===isoNow():t.date===isoNow().slice(0,7)));
+ const label=tab==="daily"?new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}):tab==="weekly"?"This week":"This month";
+ return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+safe(label)+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(t=>taskRow(t)+"<button class='link' data-delete-task='"+t.id+"'>Delete</button>").join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><button class='btn' type='submit'>Add task</button></form></section>";
+};
+Profile=function(){
+ const p=S.profile||{},st=stageOf(S.level);
+ return header("Your story so far","Me")+"<section class='card'><div class='profile-head'><img class='avatar' src='"+st.img+"' alt='Mira'><div><h2>"+safe(p.name||"Mira")+"</h2><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p><p class='small'>Wearing: "+safe(item(S.wearing)?.name||"Burgundy cardigan")+"</p></div></div><div class='stats'><div class='stat'><b>"+S.level+"</b><span>Level</span></div><div class='stat'><b>"+S.done+"</b><span>Tasks done</span></div><div class='stat'><b>"+S.streak+"</b><span>Current streak</span></div><div class='stat'><b>"+S.best+"</b><span>Best streak</span></div></div><h3>Your dream</h3><p>"+safe(p.dream||"")+"</p><p class='small'>"+safe(p.future||"")+"</p></section><section class='card'><h2>Life chapters</h2>"+STAGES.map(s=>{const future=S.level<s.from;return "<div class='tl "+(future?"":"done")+"'><div class='tl-row'><img class='tl-img "+(future?"future":"")+"' src='"+s.img+"' alt='"+(future?"A chapter yet to come":safe(s.name))+"'><div><p class='small'>Levels "+s.from+"–"+s.to+"</p><h3>"+safe(s.name)+"</h3><p class='small'>"+(future?"A chapter yet to come · Keep going to find out.":safe(s.quote))+"</p></div></div></div>";}).join("")+"</section><section class='card'><h2>Reminders & music</h2><p class='small'>Android may delay reminders; exact delivery time is not guaranteed without push delivery.</p><button class='btn' data-notify-enable>Turn on reminders</button><button class='btn ghost' data-notify-test>Send a test</button></section><section class='card'><h2>App files</h2><button class='btn ghost' data-check-files>Check app files</button><p id='file-check-result' class='small'></p></section><button class='btn ghost' data-reset>Start over</button>";
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete-task]");if(b){S.tasks=S.tasks.filter(t=>t.id!==Number(b.dataset.deleteTask));save();render();}});
+
+Home=function(){
+ const p=S.profile||{},st=stageOf(S.level),daily=S.tasks.filter(t=>t.when==="daily"&&t.date===isoNow());
+ return header("A little progress, every day",greeting()+", "+safe(p.name||"friend"))+"<section class='card hero'><div class='hero-art'><img src='"+st.img+"' alt='Mira' style='object-position:"+st.pos+"'><button class='bubble' data-talk><p class='who'>Mira</p><p>"+safe(p.name||"")+" — "+safe((LINES[st.n]||LINES[1])[0])+"</p></button></div><div class='hero-meta'><span class='chapter-pill'>Chapter "+st.n+" · "+safe(st.name)+"</span><div class='row between'><h2>Level "+S.level+"</h2><span class='small'>"+S.xp+" / "+xpNeed(S.level)+" XP</span></div><div class='bar'><i style='width:"+(S.xp/xpNeed(S.level)*100)+"%'></i></div><div class='row between small'><span>🔥 "+S.streak+"-day streak</span><span>"+(xpNeed(S.level)-S.xp)+" XP to next level</span></div></div></section><section class='card'><div class='section-title'><h2>Today with Mira</h2><button class='link' data-go='tasks'>All tasks</button></div><p class='small'>"+daily.filter(t=>!t.done).length+" little things still waiting. No rush.</p>"+daily.map(taskRow).join("")+"</section><section class='card'><h2>Your dream</h2><p>"+safe(p.dream||"Every little step matters.")+"</p><button class='btn ghost' data-go='calendar'>See your path</button></section><section class='card' data-go='room' role='button' tabindex='0'><h2>Visit Mira's room</h2><p class='small'>"+S.room.books+" books · "+S.room.pages+" manuscript pages · "+S.room.tidy+"% cozy</p></section>";
+};
+
+let activeRoomDrag=null,suppressRoomClick=false;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-room-item]");if(!el||!decorating)return;const stage=el.closest("#room-stage");if(!stage)return;const box=stage.getBoundingClientRect();activeRoomDrag={id:el.dataset.roomItem,el,box};try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+document.addEventListener("pointermove",e=>{if(!activeRoomDrag)return;const {el,box}=activeRoomDrag;const x=Math.max(5,Math.min(95,(e.clientX-box.left)/box.width*100));const y=Math.max(8,Math.min(94,(e.clientY-box.top)/box.height*100));suppressRoomClick=true;el.style.left=x+"%";el.style.top=y+"%";el.style.transform="translate(-50%,-50%) scale("+(0.78+y/100*.36).toFixed(2)+")";e.preventDefault();});
+document.addEventListener("pointerup",()=>{if(!activeRoomDrag)return;const {id,el}=activeRoomDrag;S.roomPositions=S.roomPositions||{};S.roomPositions[id]={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};activeRoomDrag=null;save();});
+
+
+S.journal=S.journal||{};
+taskRow=function(t){
+ const c=CATS[t.cat]||CATS.leisure;
+ return "<div class='task "+(t.done?"done":"")+"' data-task-row='"+t.id+"'><div class='cat cat-"+t.cat+"'><i data-lucide='"+c.icon+"'></i></div><div class='t-body'><div class='t-name'>"+safe(t.name)+"</div><div class='rewards'><span>"+t.xp+" XP</span><span>"+t.coins+" coins</span><span>"+c.label+"</span></div></div><button class='check' data-complete='"+t.id+"' aria-label='Complete task' "+(t.done?"disabled":"")+"><i data-lucide='check'></i></button><button class='link' data-edit-task='"+t.id+"' aria-label='Edit task'>Edit</button><button class='link' data-delete-task='"+t.id+"' aria-label='Delete task'>×</button></div>";
+};
+Tasks=function(){
+ const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===weekKey():t.date===isoNow().slice(0,7)));
+ const label=tab==="daily"?new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}):tab==="weekly"?"This week":"This month";
+ return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+safe(label)+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+(list.length?list.map(taskRow).join(""):"<p class='small'>A little space for something new.</p>")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><p class='small' id='effect'>Choose a category to see its effect.</p><button class='btn' type='submit'>Add task</button></form></section>";
+};
+Calendar=function(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let cells=["S","M","T","W","T","F","S"].map(x=>"<div class='dow'>"+x+"</div>").join("");
+ for(let i=0;i<first;i++)cells+="<div></div>";
+ for(let d=1;d<=days;d++){const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),tasks=S.tasks.filter(t=>t.date===iso),done=tasks.filter(t=>t.done).length;cells+="<button class='day "+(iso===isoNow()?"today ":"")+(iso===selectedDate?"sel":"")+"' data-cal-date='"+iso+"' aria-label='"+iso+" · "+tasks.length+" tasks'>"+d+"<span class='dots'>"+(done?"<i class='d-study'></i>":"")+(tasks.length?"<i class='d-writing'></i>":"")+"</span></button>";}
+ const j=S.journal[selectedDate]||{mood:"",gratitude:""},dayTasks=S.tasks.filter(t=>t.date===selectedDate);
+ const goals=S.goals.filter(g=>g.year===y||(m>=10&&g.year===y+1));
+ return header("Your days are becoming a story",calendarMonth.toLocaleDateString("en-US",{month:"long",year:"numeric"}))+"<section class='card'><div class='row between'><button class='btn ghost' data-month='-1'>‹</button><b>"+calendarMonth.toLocaleDateString("en-US",{month:"long",year:"numeric"})+"</b><button class='btn ghost' data-month='1'>›</button></div><button class='link' data-cal-today>Today</button><div class='cal-grid'>"+cells+"</div><div class='legend'><span>● Planned</span><span>● Completed</span></div></section><section class='card'><h2>"+new Date(selectedDate+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+"</h2><p class='small'>"+dayTasks.filter(t=>t.done).length+" of "+dayTasks.length+" tasks completed</p>"+dayTasks.map(taskRow).join("")+"<button class='btn' data-plan-date>Plan a task for this day</button></section><section class='card'><h2>How was your day?</h2><div class='seg'>"+[["Amazing","🤩"],["Good","🙂"],["Okay","😐"],["Hard","😔"],["Awful","😢"]].map(([n,e])=>"<button data-mood='"+n+"' aria-pressed='"+(j.mood===n)+"'>"+e+" "+n+"</button>").join("")+"</div><label for='gratitude' class='small'>Today I'm grateful for...</label><textarea class='ob-input' id='gratitude' data-journal-date='"+selectedDate+"' rows='3' maxlength='500' placeholder='A little thing worth remembering…'>"+safe(j.gratitude)+"</textarea></section><section class='card'><h2>Yearly goals · "+y+"</h2>"+goals.map(g=>"<div class='goal-row'><div style='flex:1'><b>"+safe(g.name)+"</b><div class='bar'><i style='width:"+Math.min(100,g.progress/g.target*100)+"%'></i></div><span class='small'>"+g.progress+" / "+g.target+" steps</span></div><button class='btn ghost' data-goal='"+g.id+"' "+(g.progress>=g.target?"disabled":"")+">+1</button><button class='link' data-delete-goal='"+g.id+"'>×</button></div>").join("")+"<form id='goalForm' class='add-form'><input class='field' id='goal-name' maxlength='100' placeholder='Add a yearly goal' required><input class='field' id='goal-target' type='number' min='1' max='365' value='12' required><button class='btn' type='submit'>Add goal</button></form></section>";
+};
+
+SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.calendar=Calendar;SCREENS.room=Room;SCREENS.profile=Profile;
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch((e) => console.warn("SW registration failed", e));
+  });
+}
+</script>
+</body>
+</html>
