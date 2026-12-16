@@ -625,7 +625,7 @@ document.addEventListener("click", e => {
   else if (d.complete) complete(+d.complete, b);
   else if (d.talk !== undefined) typeLine($("#say"), line());
   else if (d.ttab) { S.taskTab = d.ttab; save(); render(); }
-  else if (d.cat) { newCat = d.cat; document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#effect").textContent = CATS[newCat].effect + "."; }
+  else if (d.cat) { newCat = d.cat; document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b)); if ($("#effect")) $("#effect").textContent = CATS[newCat].effect + "."; }
   else if (d.newday !== undefined) { S.tasks.forEach(t => { if (t.when === "daily") t.done = false; }); S.streak++; S.best = Math.max(S.best, S.streak); save(); toast(`<i data-lucide="sunrise"></i>A fresh morning. Streak: ${S.streak}`); render(); }
   else if (d.day) { S.selDay = +d.day; render(); }
   else if (d.decorate !== undefined) { decorating = !decorating; render(); }
