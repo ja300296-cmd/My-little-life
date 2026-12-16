@@ -339,11 +339,11 @@ const fresh = () => ({
   level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
   tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
   owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
-  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), lastOpen: Date.now(), roomPositions: {}
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: (()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})(), lastOpen: Date.now(), roomPositions: {}
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
-const save = () => { try { S.lastOpen=Date.now(); localStorage.setItem("my-little-life-v4", JSON.stringify(S)); if(typeof syncReminderState==="function")syncReminderState(); } catch {} };
+const save = () => { try { localStorage.setItem("my-little-life-v4", JSON.stringify(S)); if(typeof syncReminderState==="function")syncReminderState(); } catch {} };
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -423,10 +423,10 @@ function header(eyebrow, title) {
 }
 
 function Home() {
-  const st = stageOf(S.level), need = xpNeed(S.level), daily = S.tasks.filter(t => t.when === "daily");
+  const st = stageOf(S.level), need = xpNeed(S.level), daily = S.tasks.filter(t => t.when === "daily" && t.date === isoNow());
   const left = daily.filter(t => !t.done).length;
   return `
-  ${header(new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), `${greeting()}, friend`)}
+  ${header(new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), `${greeting()}, ${esc(S.profile?.name || "friend")}`)}
   <section class="card hero" aria-label="Mira">
     <div class="hero-art">
       <img src="media/avatar_${S.wearing||"cardigan"}.webp" data-fallback="${st.img}" alt="${esc(st.alt)}" style="object-position:${st.pos};object-fit:contain">
@@ -662,6 +662,9 @@ document.addEventListener("submit", e => {
   save(); toast(`<i data-lucide="plus"></i>Added. Mira believes in this one.`); render();
 });
 
+S.lastOpen=Date.now();
+save();
+updateDaily();
 render();
 </script>
 
@@ -799,7 +802,7 @@ function syncReminderState(){
 
 function updateDaily(){
  const today=isoNow(),last=S.lastActive||today;
- if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
+ if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=localDate(y);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
  if(weekKey(last)!==weekKey(today))S.tasks.forEach(t=>{if(t.when==="weekly"){t.done=false;t.date=weekKey(today);}});
  if(last.slice(0,7)!==today.slice(0,7)){S.tasks.forEach(t=>{if(t.when==="monthly"){t.done=false;t.date=today.slice(0,7);}});S.goals.forEach(g=>{if(g.type==="monthly")g.progress=0;});}
  save();
