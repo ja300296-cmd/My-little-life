@@ -20,7 +20,9 @@ const PRECACHE = [
   "./icon-512.png",
   "./maskable-192.png",
   "./maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./media/hero_s1.webp","./media/hero_s2.webp","./media/hero_s3.webp","./media/hero_s4.webp","./media/hero_s5.webp",
+  "./media/room_s1.webp","./media/room_s2.webp","./media/room_s3.webp","./media/room_s4.webp","./media/room_s5.webp"
 ];
 
 self.addEventListener("install", (event) => {
