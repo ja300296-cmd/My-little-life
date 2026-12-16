@@ -80,3 +80,13 @@ Previously identified implementation history (verify current branch before relyi
 - Latest workflow run before the SW update: 49877121517 completed successfully on handoff commit 06769817d5e41d5be5b51b36c4c4d53aaf328561. A fresh workflow run for the SW fix still needs verification.
 - Search of Library recovered the original visual direction references: Mira with long dark hair, round glasses, burgundy cardigan; pastel lilac/sage watercolor style. A reference screenshot mentions 54 items, 10 avatars, 30 Focus scenes and 30 videos, but those are target counts, not actual committed assets.
 - Do not claim art/videos complete. The 30 MP4 videos require a suitable video-generation capability; do not fabricate MP4s by renaming stills.
+
+
+## Progress saved (2026-12-16, continued)
+- Restored the full 54-item Shop catalog in `docs/index.html` from section 9 of the user's original specification. The item IDs, English names, categories, coin prices, and unlock levels match that table; the catalog has 54 unique IDs.
+- Added a per-item illustration loading path, `media/<id>.webp`, to each Shop card. When an image is absent or fails to load, the existing Lucide icon remains as a fallback. This is an integration hook only, not completion of the art.
+- Shop catalog commit: `35ad0bb3add7bbd4834d38591b22215673d9fbc9`.
+- Refreshed the offline cache version to `v11` and added `apple-touch-icon.png` to the precache list. Service worker commit: `47c94a0b42a2a7f44e06c6afe380a14d2b2480e0`.
+- Verified current `docs/media` inventory: only 11 files are present (avatar_cardigan.webp, five hero JPGs, five room JPGs). All 54 Shop illustration files are still missing. No claim is made that the avatar decodes correctly or that the PWA has been physically tested on Android.
+- Latest `docs/index.html` blob SHA after catalog commit: `ee4991e4f31db19a4c6bc9294476e342ab906fd3`. Latest service worker cache version: `v11`.
+- Next: generate and integrate real individual shop art, then the 10 outfit assets and distinct Focus art; verify the existing icons and avatar, then continue the functional/offline QA. Keep the approved Mira design and the exact scope of the original spec.
