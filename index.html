@@ -339,7 +339,7 @@ const fresh = () => ({
   level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
   tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
   owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
-  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10)
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), roomPositions: {}
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
@@ -755,8 +755,8 @@ function Calendar(){
 }
 SCREENS.calendar=Calendar;
 Room=function(){
- const st=stageOf(S.level),r=roomOf(S.level);
- return header("Chapter "+st.n+" · "+safe(st.name),"Mira's room")+"<section class='room'><img src='"+r.img+"' alt='Mira room' style='width:100%;aspect-ratio:4/3;object-fit:cover'><img class='room-avatar' src='"+st.img+"' alt='Mira'>"+Object.entries(S.placed).map(([k,id],i)=>"<button class='slot' style='left:"+(18+(i*17)%70)+"%;top:"+(36+(i*13)%45)+"%' data-room-item='"+id+"'>"+(item(id)?.icon==="sprout"?"🪴":"✧")+"</button>").join("")+"</section><div class='row'><button class='btn' data-decorate style='flex:1'>Decorate</button><button class='btn ghost' data-go='shop'>Shop</button></div><section class='card'><h2>What your days built</h2><div class='ledger'><div>📚<b>"+S.room.books+"</b><small>Books</small></div><div>✍️<b>"+S.room.pages+"</b><small>Pages</small></div><div>🎓<b>"+S.room.academic+"</b><small>Academic</small></div><div>💗<b>"+S.room.energy+"%</b><small>Energy</small></div><div>✨<b>"+S.room.tidy+"%</b><small>Cozy</small></div></div></section>";
+ const st=stageOf(S.level),r=roomOf(S.level),positions=S.roomPositions||{};
+ return header("Chapter "+st.n+" · "+safe(st.name),"Mira's room")+"<section class='room room-depth-stage' id='room-stage'><img src='"+r.img+"' alt='Mira room' style='width:100%;aspect-ratio:4/3;object-fit:cover'><div class='room-depth'></div><img class='room-avatar' src='"+st.img+"' alt='Mira'>"+Object.entries(S.placed).map(([slot,id],i)=>{const pos=positions[id]||{x:18+(i*17)%70,y:36+(i*13)%45};const scale=(.78+pos.y/100*.36).toFixed(2);return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+safe(item(id)?.name||"Room item")+"'>"+iconEmoji(item(id)?.icon||"sparkles")+"</button>";}).join("")+"</section><div class='row'><button class='btn "+(decorating?"sage":"")+"' data-decorate style='flex:1'>"+(decorating?"Done decorating":"Decorate")+"</button><button class='btn ghost' data-go='shop'>Shop</button></div><section class='card'><h2>What your days built</h2><div class='ledger'><div>📚<b>"+S.room.books+"</b><small>Books</small></div><div>✍️<b>"+S.room.pages+"</b><small>Pages</small></div><div>🎓<b>"+S.room.academic+"</b><small>Academic</small></div><div>💗<b>"+S.room.energy+"%</b><small>Energy</small></div><div>✨<b>"+S.room.tidy+"%</b><small>Cozy</small></div></div></section>";
 };
 function Profile(){
  const p=S.profile||"",st=stageOf(S.level);
@@ -812,6 +812,12 @@ Home=function(){
  const p=S.profile||{},st=stageOf(S.level),daily=S.tasks.filter(t=>t.when==="daily"&&t.date===isoNow());
  return header("A little progress, every day",greeting()+", "+safe(p.name||"friend"))+"<section class='card hero'><div class='hero-art'><img src='"+st.img+"' alt='Mira' style='object-position:"+st.pos+"'><button class='bubble' data-talk><p class='who'>Mira</p><p>"+safe(p.name||"")+" — "+safe((LINES[st.n]||LINES[1])[0])+"</p></button></div><div class='hero-meta'><span class='chapter-pill'>Chapter "+st.n+" · "+safe(st.name)+"</span><div class='row between'><h2>Level "+S.level+"</h2><span class='small'>"+S.xp+" / "+xpNeed(S.level)+" XP</span></div><div class='bar'><i style='width:"+(S.xp/xpNeed(S.level)*100)+"%'></i></div><div class='row between small'><span>🔥 "+S.streak+"-day streak</span><span>"+(xpNeed(S.level)-S.xp)+" XP to next level</span></div></div></section><section class='card'><div class='section-title'><h2>Today with Mira</h2><button class='link' data-go='tasks'>All tasks</button></div><p class='small'>"+daily.filter(t=>!t.done).length+" little things still waiting. No rush.</p>"+daily.map(taskRow).join("")+"</section><section class='card'><h2>Your dream</h2><p>"+safe(p.dream||"Every little step matters.")+"</p><button class='btn ghost' data-go='calendar'>See your path</button></section><section class='card' data-go='room' role='button' tabindex='0'><h2>Visit Mira's room</h2><p class='small'>"+S.room.books+" books · "+S.room.pages+" manuscript pages · "+S.room.tidy+"% cozy</p></section>";
 };
+
+let activeRoomDrag=null;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-room-item]");if(!el||!decorating)return;const stage=el.closest("#room-stage");if(!stage)return;const box=stage.getBoundingClientRect();activeRoomDrag={id:el.dataset.roomItem,el,box};try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+document.addEventListener("pointermove",e=>{if(!activeRoomDrag)return;const {el,box}=activeRoomDrag;const x=Math.max(5,Math.min(95,(e.clientX-box.left)/box.width*100));const y=Math.max(8,Math.min(94,(e.clientY-box.top)/box.height*100));el.style.left=x+"%";el.style.top=y+"%";el.style.transform="translate(-50%,-50%) scale("+(0.78+y/100*.36).toFixed(2)+")";e.preventDefault();});
+document.addEventListener("pointerup",()=>{if(!activeRoomDrag)return;const {id,el}=activeRoomDrag;S.roomPositions=S.roomPositions||{};S.roomPositions[id]={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};activeRoomDrag=null;save();});
+
 SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.room=Room;SCREENS.profile=Profile;
 
 render();
