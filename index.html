@@ -336,16 +336,14 @@ const DEFAULT_TASKS = [
 ];
 
 const fresh = () => ({
-  level: 7, xp: 45, coins: 120, streak: 12, best: 21, done: 34,
-  tasks: DEFAULT_TASKS.map(t => ({ ...t, done: false })),
-  room: { books: 6, pages: 4, academic: 2, energy: 58, tidy: 64 },
-  owned: ["cardigan", "plant", "lamp", "journals"],
-  placed: { window: "plant", desk: "lamp" },
-  wearing: "cardigan", tab: "home", taskTab: "daily", shopCat: "All", selDay: null, nextId: 100,
+  level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
+  tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
+  owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("mll", JSON.stringify(S)); } catch {} };
+const save = () => { try { localStorage.setItem("my-little-life-v4", JSON.stringify(S)); } catch {} };
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -700,9 +698,8 @@ const weeklyFor=p=>["Practice "+p.toLowerCase()+" three times","Study someone yo
 const monthlyFor=p=>["Learn one new skill in "+p.toLowerCase(),"Finish a small "+p.toLowerCase()+" project","Share your "+p.toLowerCase()+" with someone"];
 const allItems=[
 ["cardigan","Burgundy cardigan","Clothes",0,1,"shirt","outfit"],["lamp","Table lamp","Furniture",30,1,"lamp","desk"],["plant","Little pothos","Decor",20,1,"sprout","window"],["journals","Journal stack","Decor",25,2,"notebook","desk"],["casual","Tee & jeans","Clothes",40,2,"shirt","outfit"],["shelf","Basic bookshelf","Furniture",70,3,"library","shelf"],["rug","Woven rug","Decor",55,4,"grid-2x2","floor"],["vase","Vase of daisies","Decor",35,4,"flower-2","desk"],["raincoat","Sage raincoat","Clothes",60,5,"umbrella","outfit"],["lights","Fairy lights","Decor",45,6,"sparkles","wall"],["mug","Cozy mug","Decor",25,7,"coffee","desk"],["pen","Fountain pen","Writer",50,8,"pen-tool","desk"],["throw","Knitted throw","Decor",60,8,"bed","floor"],["cushion","Floor cushion","Decor",40,9,"sofa","floor"],["candle","Vanilla candle","Decor",30,10,"flame","desk"],["map","World map","Decor",90,11,"map","wall"],["passport","Passport","Academic",80,11,"plane","desk"],["uniposter","University poster","Academic",70,11,"graduation-cap","wall"],["monstera","Monstera in a blush pot","Decor",85,12,"sprout","floor"],["pframe","Photo frame","Decor",50,13,"image","wall"],["stool","Plant step stool","Furniture",65,14,"armchair","floor"],["drafts","Draft pages","Writer",65,15,"files","desk"],["matcha","Matcha set","Decor",75,16,"coffee","desk"],["globe","Study globe","Academic",90,18,"globe","desk"],["labcoat","Lab coat","Clothes",140,21,"flask-conical","outfit"],["desk2","Study desk upgrade","Furniture",180,21,"lamp-desk","desk"],["labbook","Lab notebooks","Academic",110,21,"notebook-pen","shelf"],["cat","Cat friend","Decor",150,23,"cat","floor"],["floral","Floral summer dress","Clothes",180,26,"flower","outfit"],["gradcap","Graduation cap","Academic",120,28,"graduation-cap","shelf"],["microscope","Microscope","Academic",200,30,"microscope","desk"],["record","Record player","Furniture",190,31,"disc-3","desk"],["print","Art print","Decor",110,33,"image","wall"],["sundress","Riviera sundress","Clothes",210,35,"sun","outfit"],["teaset","Tea set","Decor",95,38,"coffee","desk"],["cert","Framed certificate","Academic",160,40,"award","wall"],["blazer","Soft blazer","Clothes",220,41,"briefcase","outfit"],["sofa","Cozy sofa","Furniture",280,43,"sofa","floor"],["badge","Conference badge","Academic",120,45,"badge-check","wall"],["whitesuit","White office suit","Clothes",260,45,"shirt","outfit"],["lamp2","Brass reading lamp","Furniture",150,48,"lamp","desk"],["vine","Hanging vine","Decor",120,53,"sprout","wall"],["typewriter","Mint typewriter","Writer",230,55,"keyboard","desk"],["notes","Research notes","Academic",100,58,"notebook-text","desk"],["dress","Linen author dress","Clothes",300,61,"scissors","outfit"],["armchair","Reading armchair","Furniture",260,61,"armchair","floor"],["manuscript","Manuscript box","Writer",240,61,"archive","shelf"],["bigrug","Plush rug","Decor",170,68,"grid-2x2","floor"],["book","Her first book","Writer",350,70,"book-heart","shelf"],["trench","Leather trench & boots","Clothes",340,72,"shirt","outfit"],["award","Writer's award","Writer",260,78,"trophy","shelf"],["ladder","Library ladder","Furniture",400,81,"ladder","shelf"],["gold","Golden lamp","Furniture",320,88,"lamp","desk"],["dream","Dream bookshelf","Furniture",420,95,"book-open","shelf"]];
-fresh=function(){return {level:1,xp:0,coins:20,streak:0,best:0,done:0,tasks:[],room:{books:0,pages:0,academic:0,energy:50,tidy:50},owned:["cardigan"],placed:{},wearing:"cardigan",tab:"home",taskTab:"daily",shopCat:"All",selDay:null,nextId:1,onboarded:false,profile:{},goals:[],completedDates:[],lastActive:isoNow(),focusActivity:"read",focusMinutes:25,musicOn:false};};
 S=fresh();try{const saved=localStorage.getItem(MLL_KEY);if(saved)S={...fresh(),...JSON.parse(saved)};}catch(e){}
-save=()=>{try{localStorage.setItem(MLL_KEY,JSON.stringify(S));}catch(e){}};
+
 CATS.leisure={icon:"heart",label:"Leisure",effect:"Rest gives Mira energy and joy"};
 SHOP.splice(0,SHOP.length,...allItems.map(x=>({id:x[0],name:x[1],cat:x[2],price:x[3],lv:x[4],icon:x[5],slot:x[6]})));
 function renderOnboarding(){
