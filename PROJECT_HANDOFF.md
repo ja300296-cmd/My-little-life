@@ -113,3 +113,9 @@ Previously identified implementation history (verify current branch before relyi
 - **No se han generado ni integrado los recursos gráficos que faltan.** La carpeta `docs/media` sigue necesitando los 54 objetos WEBP, 9 avatares adicionales, habitaciones y retratos WEBP, 30 escenas Focus y 30 vídeos MP4. Los hooks de integración y las rutas de respaldo no cuentan como esos entregables.
 - La generación de vídeo es posible mediante Canva, pero la herramienta exige seleccionar guía de producción y confirmar por cada vídeo; no se ha generado ningún MP4. No afirmar que hay loops reales hasta comprobarlos.
 - Aún no se ha ejecutado un test de navegador real, modo avión, consola, auditoría Chrome Android ni instalación física. No entregar prototipo final hasta completar el arte y esas pruebas.
+
+### Ajustes funcionales adicionales (2026-12-16)
+- Se detectó un fallo importante de persistencia: el script cargaba la clave antigua `mll`, pero guardaba bajo `my-little-life-v4`. Ahora lee primero la clave versionada y migra el valor antiguo si existe. Commit: `a6e1710219dbe1193ec3a718233c9400a33fade9`.
+- Se corrigió el botón de la bandeja “Place” para colocar el objeto comprado en su ranura de habitación y guardar su posición, en vez de mostrar un control sin manejador.
+- Tras estos cambios se elevó el service worker a cache `v13`. Commit: `722fce10d9cc6fab331d88c202439873ce3183be`.
+- La validación automática del HTML/JS y del service worker debe comprobarse de nuevo para el último commit; las validaciones anteriores pasaron para commits previos. Las pruebas de interacción real y modo offline siguen pendientes.
