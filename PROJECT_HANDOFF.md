@@ -1,5 +1,5 @@
 # My Little Life — Project handoff / checkpoint
-Last updated: 2026-12-16
+Last updated: 2026-12-16 (checkpoint after continued audit)
 
 ## User's non-negotiable direction
 - Follow the user's original phase/specification document and linked prior conversations exactly; do not redesign, improvise, or change the visual identity.
@@ -25,9 +25,9 @@ Root media directory has 11 files:
 - hero_s1.jpg ... hero_s5.jpg
 - room_s1.jpg ... room_s5.jpg
 
-docs/ contains PWA files including index.html, service-worker.js, manifest.json, Lucide bundle, local fonts, and icon files. Existing docs/media directory exists but has not been verified to contain the required complete asset library.
+docs/ contains PWA files including index.html, service-worker.js, manifest.json, Lucide bundle, local fonts, and icon files. docs/media was inventoried via GitHub Contents API and contains exactly 11 files: avatar_cardigan.webp, hero_s1.jpg ... hero_s5.jpg, room_s1.jpg ... room_s5.jpg. There are no shop illustrations, outfit variations, Focus scene assets, or Focus videos in docs/media.
 
-The latest service worker source inspected during this session still declares VERSION = "v21". Its precache list includes many optional future paths, but the install handler tolerates missing files. This is not proof those assets exist or are integrated.
+The docs service worker was re-inspected on 2026-12-16. It declared VERSION = "v9" (not v21) and its actual precache contains only the 11 media files listed above; optional assets are not integrated. The reminder date key used UTC via toISOString(), which could mislabel a local day. This was corrected in commit 137ac4bbf5acc362f14585d51acc1c15efc51531: cache VERSION is now v10 and reminder keys use the device local calendar date.
 
 Previously identified implementation history (verify current branch before relying on it):
 - Local calendar date handling and reminder date calculation.
@@ -70,3 +70,13 @@ Previously identified implementation history (verify current branch before relyi
 4. Build an explicit filename manifest from code/spec and inventory every required asset.
 5. Continue work in small saved commits on main; after each meaningful batch, verify files exist and decode correctly.
 6. Never deliver until the full asset manifest, integration, functional checks, and offline test pass. If any requirement is impossible with available tools, report it plainly rather than pretending it is complete.
+
+
+## Latest continued audit (2026-12-16)
+- Read docs/index.html (100,227 bytes). It references only 11 media files: 5 hero JPGs, 5 room JPGs, and avatar_cardigan.webp.
+- FocusScreen currently reuses chapter room JPGs as backgrounds and overlays the same avatar_cardigan.webp for every activity. This does NOT satisfy the 30 distinct integrated Focus illustrations.
+- Shop cards still use icon/emoji-style fallback artwork; no 54 unique item illustrations are referenced in the current UI.
+- docs/service-worker.js was updated to VERSION v10 and its reminder date key now uses local year/month/day instead of UTC ISO date. Commit: 137ac4bbf5acc362f14585d51acc1c15efc51531.
+- Latest workflow run before the SW update: 49877121517 completed successfully on handoff commit 06769817d5e41d5be5b51b36c4c4d53aaf328561. A fresh workflow run for the SW fix still needs verification.
+- Search of Library recovered the original visual direction references: Mira with long dark hair, round glasses, burgundy cardigan; pastel lilac/sage watercolor style. A reference screenshot mentions 54 items, 10 avatars, 30 Focus scenes and 30 videos, but those are target counts, not actual committed assets.
+- Do not claim art/videos complete. The 30 MP4 videos require a suitable video-generation capability; do not fabricate MP4s by renaming stills.
