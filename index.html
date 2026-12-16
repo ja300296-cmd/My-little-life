@@ -682,6 +682,7 @@ let obStep=0,obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",futur
 let focusRemaining=1500,focusRunning=false,focusTimer=null,focusAudio=null,focusNodes=[];
 let selectedDate=new Date().toISOString().slice(0,10),calendarMonth=new Date();calendarMonth.setDate(1);
 const isoNow=()=>new Date().toISOString().slice(0,10);
+const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);};
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const passionsDaily={
 "Writing":["Write for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
@@ -718,12 +719,12 @@ function finishSetup(){
  const p=obData.passion,daily=passionsDaily[p]||passionsDaily.Writing;
  S.profile={...obData,name:obData.name.trim()};STAGES[0].name=obData.job+". "+obData.passion+". Many dreams.";STAGES[0].quote=obData.job+". "+obData.passion+". Many dreams.";STAGES[4].name=obData.future;STAGES[4].quote=obData.future;let id=1;
  S.tasks=daily.map((n,i)=>({id:id++,name:n,cat:i===2?"leisure":i===1?"exercise":(p==="Writing"?"writing":p==="Reading"?"reading":"study"),when:"daily",date:isoNow(),xp:15,coins:10,done:false}));
- weeklyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"weekly",date:isoNow(),xp:50,coins:30,done:false}));
+ weeklyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"weekly",date:weekKey(),xp:50,coins:30,done:false}));
  monthlyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"monthly",date:isoNow().slice(0,7),xp:120,coins:70,done:false}));
  const year=new Date().getFullYear()+(new Date().getMonth()>=10?1:0);
  S.goals=[{id:1,name:obData.dream,target:36,progress:0,year:year}];
  monthlyFor(p).forEach((n,i)=>S.goals.push({id:i+2,name:n,target:1,progress:0,year:year}));
- S.onboarded=true;S.tab="home";S.lastActive=isoNow();save();render();
+ S.onboarded=true;S.showWelcome=true;S.tab="home";S.lastActive=isoNow();save();render();
 }
 function fmtTime(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
 function FocusScreen(){
@@ -737,6 +738,7 @@ function startFocus(){if(focusRunning){focusRunning=false;clearInterval(focusTim
 const oldRender=render;
 render=function(){
  if(!S.onboarded){document.querySelector("nav.tabbar").style.display="none";renderOnboarding();return;}
+ if(S.showWelcome){document.querySelector("nav.tabbar").style.display="none";const p=S.profile||{};$("#view").innerHTML="<div class='onboard-wrap'><span class='eyebrow'>MIRA'S LITTLE LIFE</span><div class='ob-progress'><i style='width:100%'></i></div><div class='card'><h1 class='title'>"+safe(p.name||"Dreamer")+", this is how we get there.</h1><p>"+safe(p.dream||"Your dream")+"</p><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p></div><section class='card'><h2>Your first steps</h2>"+(S.tasks||[]).map(t=>"<div class='goal-row'><span>"+safe(t.name)+"</span><span class='small'>"+t.when+"</span></div>").join("")+"</section><section class='card'><h2>Your future</h2><p>"+safe(p.future||"")+"</p></section><button class='btn' data-start-story>Start my story</button></div>";icons();return;}
  document.querySelector("nav.tabbar").style.display="flex";
  const view=$("#view"),fn=SCREENS[S.tab]||Home;view.innerHTML=fn();icons();
  document.querySelectorAll("nav.tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
@@ -745,7 +747,7 @@ SCREENS.focus=FocusScreen;
 function taskRow(t){const c=CATS[t.cat]||CATS.leisure;return "<div class='task "+(t.done?"done":"")+"'><div class='cat'><i data-lucide='"+c.icon+"'></i></div><div class='t-body'><div class='t-name'>"+safe(t.name)+"</div><div class='rewards'><span>"+t.xp+" XP</span><span>"+t.coins+" coins</span><span>"+c.label+"</span></div></div><button class='check' data-complete='"+t.id+"' "+(t.done?"disabled":"")+"><i data-lucide='check'></i></button></div>";}
 const oldTasks=Tasks;
 Tasks=function(){
- const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===isoNow():t.date===isoNow().slice(0,7)));
+ const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===weekKey():t.date===isoNow().slice(0,7)));
  return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+(tab==="daily"?date:tab==="weekly"?"This week":"This month")+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(taskRow).join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><p class='small' id='effect'>Choose a category to see its effect.</p><button class='btn' type='submit'>Add task</button></form></section>";
 };
 function Calendar(){
@@ -767,10 +769,14 @@ function Profile(){
 SCREENS.profile=Profile;
 function updateDaily(){
  const today=isoNow(),last=S.lastActive||today;
- if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;save();}
+ if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
+ if(weekKey(last)!==weekKey(today))S.tasks.forEach(t=>{if(t.when==="weekly"){t.done=false;t.date=weekKey(today);}});
+ if(last.slice(0,7)!==today.slice(0,7))S.tasks.forEach(t=>{if(t.when==="monthly"){t.done=false;t.date=today.slice(0,7);}});
+ save();
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.startStory!==undefined){S.showWelcome=false;save();render();return;}
  if(d.obBack!==undefined){obStep=Math.max(0,obStep-1);render();return;}
  if(d.obNext!==undefined){const key=["name","age","identity","job","passion","dream","future"][obStep],v=$("#ob-select")?$("#ob-select").value:$("#ob-text").value;obData[key]=v.trim();if(!obData[key]){toast("Please answer before continuing");return;}if(obStep<6){obStep++;render();}else finishSetup();return;}
  if(d.focusAct){S.focusActivity=d.focusAct;render();return;}
@@ -791,7 +797,7 @@ document.addEventListener("click",e=>{
  if(d.reset!==undefined){S=fresh();obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};obStep=0;save();render();return;}
 });
 document.addEventListener("submit",e=>{
- if(e.target.id!=="addForm")return;e.preventDefault();const name=$("#tname").value.trim();if(!name)return;const cat=document.querySelector("[data-cat][aria-pressed=true]")?.dataset.cat||"reading",date=$("#task-date")?.value||selectedDate,tab=S.taskTab||"daily",rewards=tab==="daily"?[15,10]:tab==="weekly"?[50,30]:[120,70];S.tasks.push({id:Date.now(),name,cat,when:tab,date:tab==="monthly"?date.slice(0,7):date,xp:rewards[0],coins:rewards[1],done:false});if(tab==="daily")selectedDate=date;save();render();
+ if(e.target.id!=="addForm")return;e.preventDefault();const name=$("#tname").value.trim();if(!name)return;const cat=document.querySelector("[data-cat][aria-pressed=true]")?.dataset.cat||"reading",date=$("#task-date")?.value||selectedDate,tab=S.taskTab||"daily",rewards=tab==="daily"?[15,10]:tab==="weekly"?[50,30]:[120,70];S.tasks.push({id:Date.now(),name,cat,when:tab,date:tab==="monthly"?date.slice(0,7):tab==="weekly"?weekKey():date,xp:rewards[0],coins:rewards[1],done:false});if(tab==="daily")selectedDate=date;save();render();
 });
 const priorBuy=buy;buy=function(id){const it=item(id);if(!it||S.owned.includes(id)||S.coins<it.price||S.level<it.lv)return;S.coins-=it.price;S.owned.push(id);if(it.slot==="outfit")S.wearing=id;else if(!S.placed[it.slot])S.placed[it.slot]=id;save();toast(it.name+" is on its way home");render();};
 complete=function(id,el){const t=S.tasks.find(x=>x.id===id);if(!t||t.done)return;t.done=true;S.done++;S.coins+=t.coins;S.xp+=t.xp;S.completedDates.push(isoNow());if(t.cat==="reading")S.room.books++;if(t.cat==="writing")S.room.pages++;if(t.cat==="study")S.room.academic++;if(t.cat==="exercise"||t.cat==="leisure")S.room.energy=Math.min(100,S.room.energy+6);while(S.xp>=xpNeed(S.level)&&S.level<100){S.xp-=xpNeed(S.level);S.level++;}save();toast("+"+t.xp+" XP · +"+t.coins+" coins");render();};
