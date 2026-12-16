@@ -96,3 +96,20 @@ Previously identified implementation history (verify current branch before relyi
 - Shop image behavior now hides the Lucide fallback only after the matching item image successfully loads; on image error the icon remains visible. This avoids showing an icon on top of future artwork.
 - Commit: `686c3baab08e3606d7d6f4a19cb9950dfd8bca5b`.
 - Validation workflow for the catalog commit passed (`49879979877`). The latest validation workflow for the handoff update was still running at last check; GitHub Pages deployment for the latest commit was queued. Recheck before claiming publication.
+
+## Continuación de desarrollo (2026-12-16, sesión de reanudación)
+- Se recuperó el documento original de especificaciones de Library y las referencias visuales históricas. La hoja de Mira aprobada mantiene pelo oscuro largo (un poco menos rizado / más lacio que la referencia inicial), gafas redondas finas, cardigan burdeos, top oscuro, jeans y zapatillas. No se cambió su identidad.
+- Se verificó que el despliegue y la validación de GitHub Actions del commit previo `e4e627fcd6a02120781aa2440caec885dd7643ab` terminaron con éxito. Eso valida la comprobación automática existente, no una prueba real en Android.
+- Se encontró y corrigió el uso de UTC para la fecha de calendario dentro de la app: las claves de día y semana ahora se construyen usando fecha local del dispositivo.
+- Integración preparada en `docs/index.html`:
+  - Home, Room y Me seleccionan `avatar_<prenda>.webp` según la ropa equipada, con respaldo al cardigan inicial.
+  - Room intenta cargar habitaciones WEBP y objetos WEBP reales, conservando las habitaciones JPG y los iconos como respaldo mientras falten assets.
+  - Focus busca escena y vídeo por actividad y capítulo (`<actividad>_scene_s<n>.jpg`, `<actividad>_loop_s<n>.mp4`), con fallback a la habitación del capítulo y a la ilustración de Mira.
+  - “Check app files” ahora revisa el inventario completo requerido: shell, iconos, fuentes, 54 objetos, 10 avatares, 5 habitaciones WEBP, 5 retratos WEBP, 30 escenas y 30 vídeos; enumera los archivos que falten en vez de declarar que solo el núcleo está completo.
+- Se amplió el precache tolerante a ausencias del service worker para incluir todo el manifiesto esperado de medios. Cache version actual: `v12`.
+- Commits de esta sesión:
+  - `1e4e26549d621d57d32baa1a792165bd24c1e8ee` — integración de avatares según ropa, recursos por capítulo y auditoría de archivos.
+  - `ceb011d3649280316239e0dfc202f0703f9c9bbd` — precache completo de medios requeridos y versión v12.
+- **No se han generado ni integrado los recursos gráficos que faltan.** La carpeta `docs/media` sigue necesitando los 54 objetos WEBP, 9 avatares adicionales, habitaciones y retratos WEBP, 30 escenas Focus y 30 vídeos MP4. Los hooks de integración y las rutas de respaldo no cuentan como esos entregables.
+- La generación de vídeo es posible mediante Canva, pero la herramienta exige seleccionar guía de producción y confirmar por cada vídeo; no se ha generado ningún MP4. No afirmar que hay loops reales hasta comprobarlos.
+- Aún no se ha ejecutado un test de navegador real, modo avión, consola, auditoría Chrome Android ni instalación física. No entregar prototipo final hasta completar el arte y esas pruebas.
