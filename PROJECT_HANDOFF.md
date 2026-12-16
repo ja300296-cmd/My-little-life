@@ -120,3 +120,21 @@ Previously identified implementation history (verify current branch before relyi
 - Tras estos cambios se elevó el service worker a cache `v13`. Commit: `722fce10d9cc6fab331d88c202439873ce3183be`.
 - La validación automática del HTML/JS y del service worker debe comprobarse de nuevo para el último commit; las validaciones anteriores pasaron para commits previos. Las pruebas de interacción real y modo offline siguen pendientes.
 - Validación de CI del checkpoint más reciente (commit `96f0ab7c4b7b3bb633c3856fc42f44b1e53b9c51`) completada con éxito: sintaxis JavaScript, service worker, comprobaciones mínimas de archivos offline y manifest. La publicación Pages para ese mismo commit seguía en curso en la última consulta. Esta CI no sustituye las pruebas manuales en navegador/Android.
+
+
+## Nueva dirección acordada por la usuaria (2026-12-16)
+Esta sección sustituye las restricciones visuales anteriores cuando entren en conflicto:
+- La usuaria autoriza libertad creativa para simplificar y mejorar la aplicación; prioridad actual: que se vea bien, sea coherente, usable y funcione en Android.
+- Ya no es obligatorio reproducir exactamente cada detalle de la antigua referencia visual ni completar todos los recuentos de assets antes de mejorar la app. No introducir complejidad innecesaria.
+- Mantener como núcleo: Home, Tasks, Days/calendario, Focus, Room, Shop y Me; persistencia local; PWA instalable; uso offline.
+- Se puede elegir una dirección visual unificada y pulida basada en la paleta acogedora ya existente, pero no generar collages como sustitutos de assets funcionales.
+- No entregar ZIPs parciales ni declarar terminado lo que no se haya integrado y probado. Ser transparente con límites.
+- No hay trabajo en segundo plano entre sesiones; continuar desde este handoff cuando la usuaria vuelva.
+
+## Auditoría real de repositorio (2026-12-16, después del cambio de dirección)
+- Se volvieron a leer docs/index.html, docs/manifest.json y docs/service-worker.js desde la rama main.
+- El HTML conserva una PWA con contenedor móvil de 400px, navegación y estilos; manifest define modo standalone, orientación portrait y tema lavanda.
+- El service worker actual declara VERSION = v13 y su lista de precache incluye rutas previstas para 54 objetos, 10 avatares, 5 habitaciones WEBP, 5 retratos WEBP, 30 escenas y 30 MP4. El precache omite silenciosamente recursos ausentes; por tanto, que una ruta figure en la lista no significa que el archivo exista ni que esté disponible offline.
+- El inventario documentado en el handoff antes de esta auditoría decía que docs/media contenía solo 11 archivos (1 avatar, 5 hero JPG y 5 room JPG). La nueva auditoría leyó los archivos de código, pero no ha verificado un inventario binario actualizado; comprobarlo antes de cualquier afirmación.
+- manifest.json declara lang: en; revisar el idioma y la experiencia de uso como parte de la mejora, sin cambiar idioma por suposición si hay contenido o preferencia no confirmados.
+- La CI previa pasó en el commit indicado en la sección anterior; todavía no hay prueba confirmada en navegador móvil real ni instalación física Android.
