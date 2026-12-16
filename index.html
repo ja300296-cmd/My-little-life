@@ -910,7 +910,7 @@ if ("serviceWorker" in navigator) {
     const placed=Object.entries(S.placed||{}).map(([slot,id],i)=>{
       const pos=positions[id]||{x:18+(i*17)%70,y:48+(i*13)%40};
       const scale=(.78+pos.y/100*.36).toFixed(2),it=item(id);
-      return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+esc(it?.name||"Room item")+"' title='"+esc(it?.name||"Room item")+"'>"+iconEmoji(it?.icon||"sparkles")+"</button>";
+      return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+esc(it?.name||"Room item")+"' title='"+esc(it?.name||"Room item")+"'><img src='media/"+id+".webp' alt='' onload='this.nextElementSibling.hidden=true' onerror='this.hidden=true'><span>"+iconEmoji(it?.icon||"sparkles")+"</span></button>";
     }).join("");
     return header("Chapter "+st.n,"Mira's room")+
       "<p class='small'>"+esc(st.name)+"</p>"+
