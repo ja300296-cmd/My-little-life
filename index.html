@@ -339,7 +339,7 @@ const fresh = () => ({
   level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
   tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
   owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
-  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10)
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
@@ -745,7 +745,7 @@ function taskRow(t){const c=CATS[t.cat]||CATS.leisure;return "<div class='task "
 const oldTasks=Tasks;
 Tasks=function(){
  const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===isoNow():t.date===isoNow().slice(0,7)));
- return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+(tab==="daily"?date:tab==="weekly"?"This week":"This month")+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(taskRow).join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><button class='btn' type='submit'>Add task</button></form></section>";
+ return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+(tab==="daily"?date:tab==="weekly"?"This week":"This month")+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(taskRow).join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><p class='small' id='effect'>Choose a category to see its effect.</p><button class='btn' type='submit'>Add task</button></form></section>";
 };
 function Calendar(){
  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let cells=["S","M","T","W","T","F","S"].map(x=>"<div class='dow'>"+x+"</div>").join("");
@@ -812,7 +812,7 @@ Home=function(){
  const p=S.profile||{},st=stageOf(S.level),daily=S.tasks.filter(t=>t.when==="daily"&&t.date===isoNow());
  return header("A little progress, every day",greeting()+", "+safe(p.name||"friend"))+"<section class='card hero'><div class='hero-art'><img src='"+st.img+"' alt='Mira' style='object-position:"+st.pos+"'><button class='bubble' data-talk><p class='who'>Mira</p><p>"+safe(p.name||"")+" — "+safe((LINES[st.n]||LINES[1])[0])+"</p></button></div><div class='hero-meta'><span class='chapter-pill'>Chapter "+st.n+" · "+safe(st.name)+"</span><div class='row between'><h2>Level "+S.level+"</h2><span class='small'>"+S.xp+" / "+xpNeed(S.level)+" XP</span></div><div class='bar'><i style='width:"+(S.xp/xpNeed(S.level)*100)+"%'></i></div><div class='row between small'><span>🔥 "+S.streak+"-day streak</span><span>"+(xpNeed(S.level)-S.xp)+" XP to next level</span></div></div></section><section class='card'><div class='section-title'><h2>Today with Mira</h2><button class='link' data-go='tasks'>All tasks</button></div><p class='small'>"+daily.filter(t=>!t.done).length+" little things still waiting. No rush.</p>"+daily.map(taskRow).join("")+"</section><section class='card'><h2>Your dream</h2><p>"+safe(p.dream||"Every little step matters.")+"</p><button class='btn ghost' data-go='calendar'>See your path</button></section><section class='card' data-go='room' role='button' tabindex='0'><h2>Visit Mira's room</h2><p class='small'>"+S.room.books+" books · "+S.room.pages+" manuscript pages · "+S.room.tidy+"% cozy</p></section>";
 };
-SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.profile=Profile;
+SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.room=Room;SCREENS.profile=Profile;
 
 render();
 </script>
