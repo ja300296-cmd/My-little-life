@@ -808,6 +808,12 @@ Profile=function(){
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete-task]");if(b){S.tasks=S.tasks.filter(t=>t.id!==Number(b.dataset.deleteTask));save();render();}});
 
+Home=function(){
+ const p=S.profile||{},st=stageOf(S.level),daily=S.tasks.filter(t=>t.when==="daily"&&t.date===isoNow());
+ return header("A little progress, every day",greeting()+", "+safe(p.name||"friend"))+"<section class='card hero'><div class='hero-art'><img src='"+st.img+"' alt='Mira' style='object-position:"+st.pos+"'><button class='bubble' data-talk><p class='who'>Mira</p><p>"+safe(p.name||"")+" — "+safe((LINES[st.n]||LINES[1])[0])+"</p></button></div><div class='hero-meta'><span class='chapter-pill'>Chapter "+st.n+" · "+safe(st.name)+"</span><div class='row between'><h2>Level "+S.level+"</h2><span class='small'>"+S.xp+" / "+xpNeed(S.level)+" XP</span></div><div class='bar'><i style='width:"+(S.xp/xpNeed(S.level)*100)+"%'></i></div><div class='row between small'><span>🔥 "+S.streak+"-day streak</span><span>"+(xpNeed(S.level)-S.xp)+" XP to next level</span></div></div></section><section class='card'><div class='section-title'><h2>Today with Mira</h2><button class='link' data-go='tasks'>All tasks</button></div><p class='small'>"+daily.filter(t=>!t.done).length+" little things still waiting. No rush.</p>"+daily.map(taskRow).join("")+"</section><section class='card'><h2>Your dream</h2><p>"+safe(p.dream||"Every little step matters.")+"</p><button class='btn ghost' data-go='calendar'>See your path</button></section><section class='card' data-go='room' role='button' tabindex='0'><h2>Visit Mira's room</h2><p class='small'>"+S.room.books+" books · "+S.room.pages+" manuscript pages · "+S.room.tidy+"% cozy</p></section>";
+};
+SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.profile=Profile;
+
 render();
 </script>
 
