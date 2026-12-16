@@ -369,7 +369,7 @@ const fresh = () => ({
   level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
   tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
   owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
-  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), lastOpen: Date.now(), roomPositions: {}
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: (()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})(), lastOpen: Date.now(), roomPositions: {}
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
@@ -728,9 +728,10 @@ const MLL_KEY="my-little-life-v4";
 const PASSIONS=["Writing","Drawing","Design","Music","Photography & film","Cooking","Fitness & sports","Reading","Entrepreneurship","Science & learning","Teaching","Travel"];
 let obStep=0,obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};
 let focusRemaining=1500,focusRunning=false,focusTimer=null,focusAudio=null,focusNodes=[];
-let selectedDate=new Date().toISOString().slice(0,10),calendarMonth=new Date();calendarMonth.setDate(1);
-const isoNow=()=>new Date().toISOString().slice(0,10);
-const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);};
+const localDateKey=(value=new Date())=>{const d=value instanceof Date?value:new Date(value);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+let selectedDate=localDateKey(),calendarMonth=new Date();calendarMonth.setDate(1);
+const isoNow=()=>localDateKey();
+const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return localDateKey(d);};
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const passionsDaily={
 "Writing":["Write for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
@@ -828,7 +829,7 @@ function syncReminderState(){
 
 function updateDaily(){
  const today=isoNow(),last=S.lastActive||today;
- if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
+ if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=localDateKey(y);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
  if(weekKey(last)!==weekKey(today))S.tasks.forEach(t=>{if(t.when==="weekly"){t.done=false;t.date=weekKey(today);}});
  if(last.slice(0,7)!==today.slice(0,7)){S.tasks.forEach(t=>{if(t.when==="monthly"){t.done=false;t.date=today.slice(0,7);}});S.goals.forEach(g=>{if(g.type==="monthly")g.progress=0;});}
  save();
@@ -847,7 +848,7 @@ document.addEventListener("click",e=>{
  if(d.focusMin){S.focusMinutes=+d.focusMin;focusRemaining=+d.focusMin*60;render();return;}
  if(d.focusToggle!==undefined){startFocus();return;}
  if(d.focusMusic!==undefined){S.musicOn=!S.musicOn;if(S.musicOn&&focusRunning)playMusic();else stopMusic();save();render();return;}
- if(d.taskDay){const dt=new Date(selectedDate+"T12:00:00");dt.setDate(dt.getDate()+Number(d.taskDay));selectedDate=dt.toISOString().slice(0,10);render();return;}
+ if(d.taskDay){const dt=new Date(selectedDate+"T12:00:00");dt.setDate(dt.getDate()+Number(d.taskDay));selectedDate=localDateKey(dt);render();return;}
  if(d.taskToday!==undefined){selectedDate=isoNow();render();return;}
  if(d.calDate){selectedDate=d.calDate;render();return;}
  if(d.month){calendarMonth.setMonth(calendarMonth.getMonth()+Number(d.month));render();return;}
@@ -917,6 +918,60 @@ Calendar=function(){
 SCREENS.home=Home;SCREENS.tasks=Tasks;SCREENS.calendar=Calendar;SCREENS.room=Room;SCREENS.profile=Profile;
 
 render();
+</script>
+
+
+<style>
+.hero-art img.hero-avatar{object-fit:contain;object-position:bottom}
+.avatar.avatar-wear{object-fit:contain;object-position:bottom}
+.focus-mira-card img{object-fit:contain;object-position:bottom}
+.focus-loop{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
+.focus-loop.ready{opacity:1}
+.room-object{width:clamp(58px,20%,112px);height:clamp(58px,20%,112px);background:transparent;border:0;padding:0;box-shadow:none;filter:drop-shadow(0 7px 6px #49333c30)}
+.room-object img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.room-object .room-fallback{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fbf8fee8;box-shadow:0 7px 13px #49333c30}
+</style>
+<script>
+/* Asset-aware presentation: keep the approved layout and use real art when available. */
+FocusScreen=function(){
+ const names={read:"Read",study:"Study",write:"Write",cook:"Cook",exercise:"Move",work:"Work",rest:"Rest"};
+ const icons={read:"book-open",study:"graduation-cap",write:"pen-line",cook:"cooking-pot",exercise:"footprints",work:"briefcase-business",rest:"coffee"};
+ const labels={read:["A quiet reading corner","A few pages, a softer pace."],study:["The study desk","One subject, one clear next step."],write:["A little writing nook","Let the words arrive without rushing."],cook:["A warm kitchen moment","Take your time with something nourishing."],exercise:["Room to stretch and move","A gentle reset for body and mind."],work:["The research workspace","Focus on the work in front of you."],rest:["A peaceful evening","Rest is part of the plan, too."]};
+ const act=S.focusActivity||"read",mins=S.focusMinutes||25,chapter=stageOf(S.level).n;
+ const scenePath="media/"+act+"_scene_s"+chapter+".jpg",loopPath="media/"+act+"_loop_s"+chapter+".mp4";
+ const roomFallback="media/room_s"+chapter+".jpg",avatarPath="media/avatar_"+(S.wearing||"cardigan")+".webp",label=labels[act]||labels.read;
+ return header("A gentle moment with Mira","Focus")+"<section class='card'><p class='small'>What do you want to focus on?</p><div class='seg'>"+Object.keys(names).map(k=>"<button data-focus-act='"+k+"' aria-pressed='"+(act===k)+"'>"+names[k]+"</button>").join("")+"</div><div class='focus-scene' data-scene='"+act+"'><img class='focus-bg' src='"+scenePath+"' alt='"+label[0]+"' onerror='this.onerror=null;this.src=\""+roomFallback+"\"'><video class='focus-loop' muted loop playsinline autoplay onloadeddata='this.classList.add(\"ready\")' onerror='this.remove()'><source src='"+loopPath+"' type='video/mp4'></video><div class='scene-glow'></div><div class='focus-mira-card'><img src='"+avatarPath+"' alt='Mira keeping you company' onerror='this.onerror=null;this.src=\"media/avatar_cardigan.webp\"'></div><div class='focus-prop'><i data-lucide='"+icons[act]+"'></i></div><div class='focus-scene-label'>"+label[0]+"<br><small>"+label[1]+"</small></div></div><div class='seg'>"+[15,25,50].map(n=>"<button data-focus-min='"+n+"' aria-pressed='"+(mins===n)+"'>"+n+" min</button>").join("")+"</div><div class='focus-clock' id='focus-clock'>"+fmtTime(focusRemaining)+"</div><p class='small' style='text-align:center'>"+(focusRunning?"One breath, one moment at a time.":"Your time belongs to you.")+"</p><div class='row'><button class='btn' data-focus-toggle style='flex:1'>"+(focusRunning?"Stop":"Start focusing")+"</button><button class='btn ghost' data-focus-music>"+(S.musicOn?"Music on":"Music off")+"</button></div></section><p class='small'>Each activity has its own chapter scene and optional seamless loop. A completed session earns XP equal to its minutes. Music is generated on this device and works offline.</p>";
+};
+SCREENS.focus=FocusScreen;
+Room=function(){
+ const st=stageOf(S.level),r=roomOf(S.level),positions=S.roomPositions||{},placedIds=Object.values(S.placed||{}),tray=(S.owned||[]).map(item).filter(it=>it&&it.slot!=="outfit"&&!placedIds.includes(it.id));
+ const roomWebp="media/room_s"+st.n+".webp",avatarPath="media/avatar_"+(S.wearing||"cardigan")+".webp";
+ return header("Chapter "+st.n+" · "+safe(st.name),"Mira's room")+"<section class='room room-depth-stage' id='room-stage'><img src='"+roomWebp+"' onerror='this.onerror=null;this.src=\""+r.img+"\"' alt='Mira room' style='width:100%;aspect-ratio:4/3;object-fit:cover'><div class='room-depth'></div><img class='room-avatar' src='"+avatarPath+"' onerror='this.onerror=null;this.src=\"media/avatar_cardigan.webp\"' alt='Mira'>"+Object.entries(S.placed||{}).map(([slot,id],i)=>{const pos=positions[id]||{x:18+(i*17)%70,y:36+(i*13)%45};const scale=(.78+pos.y/100*.36).toFixed(2);return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+safe(item(id)?.name||"Room item")+"'><img src='media/"+id+".webp' alt='' onerror='this.remove();this.parentElement.querySelector(\".room-fallback\").hidden=false'><span class='room-fallback' hidden>"+iconEmoji(item(id)?.icon||"sparkles")+"</span></button>";}).join("")+"</section><div class='row'><button class='btn "+(decorating?"sage":"")+"' data-decorate style='flex:1'>"+(decorating?"Done decorating":"Decorate")+"</button><button class='btn ghost' data-go='shop'>Shop</button></div>"+(tray.length?"<section class='card'><h2>Ready to place</h2><p class='small'>Your little finds, waiting for a home.</p><div class='seg'>"+tray.map(it=>"<button data-place-item='"+it.id+"'><img class='tray-art' src='media/"+it.id+".webp' alt='' onerror='this.remove()'>"+iconEmoji(it.icon)+" "+safe(it.name)+" · Place</button>").join("")+"</div></section>":"")+"<section class='card'><h2>What your days built</h2><div class='ledger'><div>📚<b>"+S.room.books+"</b><small>Books</small></div><div>✍️<b>"+S.room.pages+"</b><small>Pages</small></div><div>🎓<b>"+S.room.academic+"</b><small>Academic</small></div><div>💗<b>"+S.room.energy+"%</b><small>Energy</small></div><div>✨<b>"+S.room.tidy+"%</b><small>Cozy</small></div></div></section>";
+};
+SCREENS.room=Room;
+Home=function(){
+ const p=S.profile||{},st=stageOf(S.level),daily=S.tasks.filter(t=>t.when==="daily"&&t.date===isoNow()),avatarPath="media/avatar_"+(S.wearing||"cardigan")+".webp";
+ return header("A little progress, every day",greeting()+", "+safe(p.name||"friend"))+"<section class='card hero'><div class='hero-art'><img class='hero-avatar' src='"+avatarPath+"' alt='Mira' onerror='this.onerror=null;this.src=\"media/avatar_cardigan.webp\"'><button class='bubble' data-talk><p class='who'>Mira</p><p>"+safe(p.name||"")+" — "+safe((LINES[st.n]||LINES[1])[0])+"</p></button></div><div class='hero-meta'><span class='chapter-pill'>Chapter "+st.n+" · "+safe(st.name)+"</span><div class='row between'><h2>Level "+S.level+"</h2><span class='small'>"+S.xp+" / "+xpNeed(S.level)+" XP</span></div><div class='bar'><i style='width:"+(S.xp/xpNeed(S.level)*100)+"%'></i></div><div class='row between small'><span>🔥 "+S.streak+"-day streak</span><span>"+(xpNeed(S.level)-S.xp)+" XP to next level</span></div></div></section><section class='card'><div class='section-title'><h2>Today with Mira</h2><button class='link' data-go='tasks'>All tasks</button></div><p class='small'>"+daily.filter(t=>!t.done).length+" little things still waiting. No rush.</p>"+daily.map(taskRow).join("")+"</section><section class='card'><h2>Your dream</h2><p>"+safe(p.dream||"Every little step matters.")+"</p><button class='btn ghost' data-go='calendar'>See your path</button></section><section class='card' data-go='room' role='button' tabindex='0'><h2>Visit Mira's room</h2><p class='small'>"+S.room.books+" books · "+S.room.pages+" manuscript pages · "+S.room.tidy+"% cozy</p></section>";
+};
+SCREENS.home=Home;
+Profile=function(){
+ const p=S.profile||{},st=stageOf(S.level),avatarPath="media/avatar_"+(S.wearing||"cardigan")+".webp";
+ return header("Your story so far","Me")+"<section class='card'><div class='profile-head'><img class='avatar avatar-wear' src='"+avatarPath+"' alt='Mira' onerror='this.onerror=null;this.src=\"media/avatar_cardigan.webp\"'><div><h2>"+safe(p.name||"Mira")+"</h2><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p><p class='small'>Wearing: "+safe(item(S.wearing)?.name||"Burgundy cardigan")+"</p></div></div><div class='stats'><div class='stat'><b>"+S.level+"</b><span>Level</span></div><div class='stat'><b>"+S.done+"</b><span>Tasks done</span></div><div class='stat'><b>"+S.streak+"</b><span>Current streak</span></div><div class='stat'><b>"+S.best+"</b><span>Best streak</span></div></div><h3>Your dream</h3><p>"+safe(p.dream||"")+"</p><p class='small'>"+safe(p.future||"")+"</p></section><section class='card'><h2>Life chapters</h2>"+STAGES.map(stg=>{const future=S.level<stg.from;return "<div class='tl "+(future?"":"done")+"'><div class='tl-row'><img class='tl-img "+(future?"future":"")+"' src='"+stg.img+"' alt='"+(future?"A chapter yet to come":safe(stg.name))+"'><div><p class='small'>Levels "+stg.from+"–"+stg.to+"</p><h3>"+safe(stg.name)+"</h3><p class='small'>"+(future?"A chapter yet to come · Keep going to find out.":safe(stg.quote))+"</p></div></div></div>";}).join("")+"</section><section class='card'><h2>Reminders & music</h2><p class='small'>Android may delay reminders; exact delivery time is not guaranteed without push delivery.</p><button class='btn' data-notify-enable>Turn on reminders</button><button class='btn ghost' data-notify-test>Send a test</button></section><section class='card'><h2>App files</h2><button class='btn ghost' data-check-files>Check app files</button><p id='file-check-result' class='small'></p></section><button class='btn ghost' data-reset>Start over</button>";
+};
+SCREENS.profile=Profile;
+/* The file audit now covers every required visual asset, not just the current shell. */
+document.addEventListener("click",async function(e){
+ const b=e.target.closest("[data-check-files]");if(!b)return;e.stopImmediatePropagation();
+ const out=document.querySelector("#file-check-result");if(out)out.textContent="Checking all required files…";
+ const base=["index.html","manifest.json","service-worker.js","fonts.css","lucide.min.js","icon-192.png","icon-512.png","maskable-192.png","maskable-512.png","apple-touch-icon.png","fredoka-latin-400-normal.woff2","fredoka-latin-500-normal.woff2","fredoka-latin-600-normal.woff2","nunito-latin-400-normal.woff2","nunito-latin-600-normal.woff2","nunito-latin-700-normal.woff2","nunito-latin-800-normal.woff2","media/avatar_cardigan.webp","media/hero_s1.jpg","media/hero_s2.jpg","media/hero_s3.jpg","media/hero_s4.jpg","media/hero_s5.jpg","media/room_s1.jpg","media/room_s2.jpg","media/room_s3.jpg","media/room_s4.jpg","media/room_s5.jpg"];
+ const shop=allItems.map(x=>"media/"+x[0]+".webp"),outfits=["cardigan","casual","raincoat","floral","labcoat","sundress","blazer","whitesuit","dress","trench"].map(x=>"media/avatar_"+x+".webp");
+ const chapters=Array.from({length:5},(_,i)=>"media/room_s"+(i+1)+".webp").concat(Array.from({length:5},(_,i)=>"media/hero_s"+(i+1)+".webp"));
+ const activities=["read","study","write","cook","exercise","work"],focus=activities.flatMap(a=>Array.from({length:5},(_,i)=>["media/"+a+"_scene_s"+(i+1)+".jpg","media/"+a+"_loop_s"+(i+1)+".mp4"])).flat();
+ const files=[...new Set([...base,...shop,...outfits,...chapters,...focus])];
+ const results=await Promise.all(files.map(f=>fetch(f,{method:"HEAD"}).then(r=>({f,ok:r.ok})).catch(()=>({f,ok:false}))));
+ const missing=results.filter(x=>!x.ok).map(x=>x.f);
+ if(out)out.textContent=missing.length?"Verified "+(files.length-missing.length)+"/"+files.length+" files. Missing "+missing.length+": "+missing.join(", "):"All "+files.length+" required files are present.";
+},true);
 </script>
 
 <script>
