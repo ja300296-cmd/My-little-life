@@ -715,7 +715,7 @@ function renderOnboarding(){
 }
 function finishSetup(){
  const p=obData.passion,daily=passionsDaily[p]||passionsDaily.Writing;
- S.profile={...obData,name:obData.name.trim()};let id=1;
+ S.profile={...obData,name:obData.name.trim()};STAGES[0].name=obData.job+". "+obData.passion+". Many dreams.";STAGES[0].quote=obData.job+". "+obData.passion+". Many dreams.";STAGES[4].name=obData.future;STAGES[4].quote=obData.future;let id=1;
  S.tasks=daily.map((n,i)=>({id:id++,name:n,cat:i===2?"leisure":i===1?"exercise":(p==="Writing"?"writing":p==="Reading"?"reading":"study"),when:"daily",date:isoNow(),xp:15,coins:10,done:false}));
  weeklyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"weekly",date:isoNow(),xp:50,coins:30,done:false}));
  monthlyFor(p).forEach(n=>S.tasks.push({id:id++,name:n,cat:"study",when:"monthly",date:isoNow().slice(0,7),xp:120,coins:70,done:false}));
