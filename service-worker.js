@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
@@ -22,6 +22,7 @@ const PRECACHE = [
   "./maskable-512.png",
   "./apple-touch-icon.png",
   "./media/hero_s1.jpg","./media/hero_s2.jpg","./media/hero_s3.jpg","./media/hero_s4.jpg","./media/hero_s5.jpg",
+  "./media/avatar_cardigan.webp",
   "./media/room_s1.jpg","./media/room_s2.jpg","./media/room_s3.jpg","./media/room_s4.jpg","./media/room_s5.jpg"
 ];
 
