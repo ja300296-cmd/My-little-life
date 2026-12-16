@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v11";
+const VERSION = "v12";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
@@ -23,7 +23,13 @@ const PRECACHE = [
   "./apple-touch-icon.png",
   "./media/hero_s1.jpg","./media/hero_s2.jpg","./media/hero_s3.jpg","./media/hero_s4.jpg","./media/hero_s5.jpg",
   "./media/avatar_cardigan.webp",
-  "./media/room_s1.jpg","./media/room_s2.jpg","./media/room_s3.jpg","./media/room_s4.jpg","./media/room_s5.jpg"
+  "./media/room_s1.jpg","./media/room_s2.jpg","./media/room_s3.jpg","./media/room_s4.jpg","./media/room_s5.jpg",
+  ...["cardigan","casual","raincoat","floral","labcoat","sundress","blazer","whitesuit","dress","trench"].map(id => "./media/avatar_" + id + ".webp"),
+  ...["cardigan","lamp","plant","journals","casual","shelf","rug","vase","raincoat","lights","mug","pen","throw","cushion","candle","map","passport","uniposter","monstera","pframe","stool","drafts","matcha","globe","labcoat","desk2","labbook","cat","floral","gradcap","microscope","record","print","sundress","teaset","cert","blazer","sofa","badge","whitesuit","lamp2","vine","typewriter","notes","dress","armchair","manuscript","bigrug","book","trench","award","ladder","gold","dream"].map(id => "./media/" + id + ".webp"),
+  ...Array.from({length:5},(_,i) => "./media/room_s" + (i+1) + ".webp"),
+  ...Array.from({length:5},(_,i) => "./media/hero_s" + (i+1) + ".webp"),
+  ...["read","study","write","cook","exercise","work"].flatMap(activity => Array.from({length:5},(_,i) => "./media/" + activity + "_scene_s" + (i+1) + ".jpg")),
+  ...["read","study","write","cook","exercise","work"].flatMap(activity => Array.from({length:5},(_,i) => "./media/" + activity + "_loop_s" + (i+1) + ".mp4"))
 ];
 
 self.addEventListener("install", (event) => {
