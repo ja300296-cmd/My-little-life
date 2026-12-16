@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
@@ -25,7 +25,12 @@ const PRECACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(async (cache) => {
+      await Promise.allSettled(PRECACHE.map(async (url) => {
+        try { const response = await fetch(url); if (response.ok) await cache.put(url, response); }
+        catch (_) { /* A missing optional asset must not block installation. */ }
+      }));
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -70,4 +75,12 @@ self.addEventListener("fetch", (event) => {
       });
     })
   );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    for (const client of clients) if ("focus" in client) return client.focus();
+    if (self.clients.openWindow) return self.clients.openWindow("./index.html");
+  }));
 });
