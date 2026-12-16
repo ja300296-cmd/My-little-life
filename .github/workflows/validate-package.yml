@@ -37,7 +37,7 @@ jobs:
           for(const p of required){if(!fs.existsSync(p.replace(/^\.\//,'')))throw new Error('Missing asset '+p);if(!sw.includes('"'+p+'"'))throw new Error('Not precached '+p);}
           for(const icon of manifest.icons){if(!fs.existsSync(icon.src))throw new Error('Missing app icon '+icon.src);}
           if(!manifest.start_url||manifest.display!=='standalone')throw new Error('Invalid PWA manifest');
-          if(!/^const VERSION = "v[0-9]+"$/m.test(sw))throw new Error("Service worker cache version missing or invalid");
+          if(!/^const VERSION = "v[0-9]+";$/m.test(sw))throw new Error("Service worker cache version missing or invalid");
           console.log('Offline assets and PWA manifest verified');
           NODE
       - name: Package installable PWA source
