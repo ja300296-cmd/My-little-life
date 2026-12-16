@@ -119,3 +119,4 @@ Previously identified implementation history (verify current branch before relyi
 - Se corrigió el botón de la bandeja “Place” para colocar el objeto comprado en su ranura de habitación y guardar su posición, en vez de mostrar un control sin manejador.
 - Tras estos cambios se elevó el service worker a cache `v13`. Commit: `722fce10d9cc6fab331d88c202439873ce3183be`.
 - La validación automática del HTML/JS y del service worker debe comprobarse de nuevo para el último commit; las validaciones anteriores pasaron para commits previos. Las pruebas de interacción real y modo offline siguen pendientes.
+- Validación de CI del checkpoint más reciente (commit `96f0ab7c4b7b3bb633c3856fc42f44b1e53b9c51`) completada con éxito: sintaxis JavaScript, service worker, comprobaciones mínimas de archivos offline y manifest. La publicación Pages para ese mismo commit seguía en curso en la última consulta. Esta CI no sustituye las pruebas manuales en navegador/Android.
