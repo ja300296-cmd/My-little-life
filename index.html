@@ -780,7 +780,7 @@ document.addEventListener("click",e=>{
  if(d.calDate){selectedDate=d.calDate;render();return;}
  if(d.month){calendarMonth.setMonth(calendarMonth.getMonth()+Number(d.month));render();return;}
  if(d.planDate!==undefined){S.tab="tasks";S.taskTab="daily";render();return;}
- if(d.goal){const g=S.goals.find(x=>x.id===Number(d.goal));if(g){g.progress=Math.min(g.target,g.progress+1);if(g.progress===g.target){S.xp+=100;S.coins+=50;}save();render();}return;}
+ if(d.goal){const g=S.goals.find(x=>x.id===Number(d.goal));if(g&&g.progress<g.target){g.progress=Math.min(g.target,g.progress+1);if(g.progress===g.target){S.xp+=100;S.coins+=50;}save();render();}return;}
  if(d.notifyEnable!==undefined){if("Notification"in window)Notification.requestPermission().then(p=>toast(p==="granted"?"Reminders enabled":"Permission not granted"));return;}
  if(d.notifyTest!==undefined){if("Notification"in window&&Notification.permission==="granted")navigator.serviceWorker.ready.then(r=>r.showNotification("Mira misses you",{body:"Your dream is still waiting. One small thing today keeps it alive.",icon:"icon-192.png"}));else toast("Turn on reminders first");return;}
  if(d.checkFiles!==undefined){const out=$("#file-check-result"),files=["index.html","manifest.json","service-worker.js","fonts.css","lucide.min.js","icon-192.png","icon-512.png"];Promise.all(files.map(f=>fetch(f,{method:"HEAD"}).then(r=>({f,ok:r.ok})).catch(()=>({f,ok:false})))).then(a=>{const missing=a.filter(x=>!x.ok).map(x=>x.f);if(out)out.textContent=missing.length?"Missing: "+missing.join(", "):"Core files present. Media inventory is separate.";});return;}
@@ -794,7 +794,21 @@ document.addEventListener("submit",e=>{
 const priorBuy=buy;buy=function(id){const it=item(id);if(!it||S.owned.includes(id)||S.coins<it.price||S.level<it.lv)return;S.coins-=it.price;S.owned.push(id);if(it.slot==="outfit")S.wearing=id;else if(!S.placed[it.slot])S.placed[it.slot]=id;save();toast(it.name+" is on its way home");render();};
 complete=function(id,el){const t=S.tasks.find(x=>x.id===id);if(!t||t.done)return;t.done=true;S.done++;S.coins+=t.coins;S.xp+=t.xp;S.completedDates.push(isoNow());if(t.cat==="reading")S.room.books++;if(t.cat==="writing")S.room.pages++;if(t.cat==="study")S.room.academic++;if(t.cat==="exercise"||t.cat==="leisure")S.room.energy=Math.min(100,S.room.energy+6);while(S.xp>=xpNeed(S.level)&&S.level<100){S.xp-=xpNeed(S.level);S.level++;}save();toast("+"+t.xp+" XP · +"+t.coins+" coins");render();};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-put-away]");if(b){Object.keys(S.placed).forEach(k=>{if(S.placed[k]===b.dataset.putAway)delete S.placed[k];});save();closeSheet();render();}});
-updateDaily();render();
+updateDaily();
+
+/* Final interaction polish */
+Tasks=function(){
+ const tab=S.taskTab||"daily",date=selectedDate,list=S.tasks.filter(t=>t.when===tab&&(tab==="daily"?t.date===date:tab==="weekly"?t.date===isoNow():t.date===isoNow().slice(0,7)));
+ const label=tab==="daily"?new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}):tab==="weekly"?"This week":"This month";
+ return header("Small steps, big life","Tasks")+"<div class='tabs'>"+["daily","weekly","monthly"].map(k=>"<button data-ttab='"+k+"' aria-selected='"+(tab===k)+"'>"+k+"</button>").join("")+"</div><section class='card'><div class='row between'><button class='btn ghost' data-task-day='-1'>‹</button><b>"+safe(label)+"</b><button class='btn ghost' data-task-day='1'>›</button></div><button class='link' data-task-today>Today</button>"+list.map(t=>taskRow(t)+"<button class='link' data-delete-task='"+t.id+"'>Delete</button>").join("")+"</section><section class='card'><h2>Add a task</h2><form id='addForm' class='add-form'><input class='field' id='tname' maxlength='60' placeholder='What would you like to do?' required><input class='field' type='date' id='task-date' value='"+date+"' "+(tab!=="daily"?"hidden":"")+"><div class='seg'>"+Object.entries(CATS).map(([k,c])=>"<button type='button' data-cat='"+k+"' aria-pressed='"+(k==="reading")+"'>"+c.label+"</button>").join("")+"</div><button class='btn' type='submit'>Add task</button></form></section>";
+};
+Profile=function(){
+ const p=S.profile||{},st=stageOf(S.level);
+ return header("Your story so far","Me")+"<section class='card'><div class='profile-head'><img class='avatar' src='"+st.img+"' alt='Mira'><div><h2>"+safe(p.name||"Mira")+"</h2><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p><p class='small'>Wearing: "+safe(item(S.wearing)?.name||"Burgundy cardigan")+"</p></div></div><div class='stats'><div class='stat'><b>"+S.level+"</b><span>Level</span></div><div class='stat'><b>"+S.done+"</b><span>Tasks done</span></div><div class='stat'><b>"+S.streak+"</b><span>Current streak</span></div><div class='stat'><b>"+S.best+"</b><span>Best streak</span></div></div><h3>Your dream</h3><p>"+safe(p.dream||"")+"</p><p class='small'>"+safe(p.future||"")+"</p></section><section class='card'><h2>Life chapters</h2>"+STAGES.map(s=>{const future=S.level<s.from;return "<div class='tl "+(future?"":"done")+"'><div class='tl-row'><img class='tl-img "+(future?"future":"")+"' src='"+s.img+"' alt='"+(future?"A chapter yet to come":safe(s.name))+"'><div><p class='small'>Levels "+s.from+"–"+s.to+"</p><h3>"+safe(s.name)+"</h3><p class='small'>"+(future?"A chapter yet to come · Keep going to find out.":safe(s.quote))+"</p></div></div></div>";}).join("")+"</section><section class='card'><h2>Reminders & music</h2><p class='small'>Android may delay reminders; exact delivery time is not guaranteed without push delivery.</p><button class='btn' data-notify-enable>Turn on reminders</button><button class='btn ghost' data-notify-test>Send a test</button></section><section class='card'><h2>App files</h2><button class='btn ghost' data-check-files>Check app files</button><p id='file-check-result' class='small'></p></section><button class='btn ghost' data-reset>Start over</button>";
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete-task]");if(b){S.tasks=S.tasks.filter(t=>t.id!==Number(b.dataset.deleteTask));save();render();}});
+
+render();
 </script>
 
 <script>
