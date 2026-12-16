@@ -339,11 +339,11 @@ const fresh = () => ({
   level: 1, xp: 0, coins: 20, streak: 0, best: 0, done: 0,
   tasks: [], room: { books: 0, pages: 0, academic: 0, energy: 50, tidy: 50 },
   owned: ["cardigan"], placed: {}, wearing: "cardigan", tab: "home",
-  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), roomPositions: {}
+  taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: new Date().toISOString().slice(0,10), lastOpen: Date.now(), roomPositions: {}
 });
 let S;
 try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("my-little-life-v4", JSON.stringify(S)); } catch {} };
+const save = () => { try { S.lastOpen=Date.now(); localStorage.setItem("my-little-life-v4", JSON.stringify(S)); if(typeof syncReminderState==="function")syncReminderState(); } catch {} };
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -780,6 +780,15 @@ function Profile(){
  return header("Your story so far","Me")+"<section class='card'><div class='profile-head'><img class='avatar' src='"+st.img+"' alt='Mira'><div><h2>"+safe(p.name||"Mira")+"</h2><p class='small'>"+safe(p.job||"")+" · "+safe(p.passion||"")+" · dreamer</p></div></div><div class='stats'><div class='stat'><b>"+S.level+"</b><span>Level</span></div><div class='stat'><b>"+S.done+"</b><span>Tasks done</span></div><div class='stat'><b>"+S.streak+"</b><span>Current streak</span></div><div class='stat'><b>"+S.best+"</b><span>Best streak</span></div></div><h3>Your dream</h3><p>"+safe(p.dream||"")+"</p></section><section class='card'><h2>Reminders & music</h2><p class='small'>Android may delay reminders; exact delivery time is not guaranteed.</p><button class='btn' data-notify-enable>Turn on reminders</button><button class='btn ghost' data-notify-test>Send a test</button></section><section class='card'><h2>App files</h2><button class='btn ghost' data-check-files>Check app files</button><p id='file-check-result' class='small'></p></section><button class='btn ghost' data-reset>Start over</button>";
 }
 SCREENS.profile=Profile;
+
+function syncReminderState(){
+ const p=S.profile||{},state={name:p.name||"friend",identity:p.identity||"",dream:p.dream||"",streak:S.streak||0,lastOpen:S.lastOpen||Date.now(),completedDates:S.completedDates||[],tasks:(S.tasks||[]).filter(t=>t.when==="daily"&&t.date===isoNow()).map(t=>({name:t.name,done:!!t.done}))};
+ const message=()=>navigator.serviceWorker?.controller?.postMessage({type:"MLL_STATE",state});
+ if(!("serviceWorker"in navigator))return;
+ if(navigator.serviceWorker.controller)message();
+ else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"MLL_STATE",state})).catch(()=>{});
+}
+
 function updateDaily(){
  const today=isoNow(),last=S.lastActive||today;
  if(last!==today){const y=new Date(today+"T12:00:00");y.setDate(y.getDate()-1);const yesterday=y.toISOString().slice(0,10);if(last===yesterday&&S.completedDates.includes(yesterday))S.streak++;else if(last!==yesterday)S.streak=0;S.best=Math.max(S.best,S.streak);S.tasks.forEach(t=>{if(t.when==="daily"&&!t.done&&t.date<today)t.date=today;});S.tasks=S.tasks.filter(t=>!(t.when==="daily"&&t.done&&t.date<today));S.lastActive=today;}
@@ -807,7 +816,7 @@ document.addEventListener("click",e=>{
  if(d.month){calendarMonth.setMonth(calendarMonth.getMonth()+Number(d.month));render();return;}
  if(d.planDate!==undefined){S.tab="tasks";S.taskTab="daily";render();return;}
  if(d.goal){const g=S.goals.find(x=>x.id===Number(d.goal));if(g&&g.progress<g.target){g.progress=Math.min(g.target,g.progress+1);if(g.type==="monthly"&&g.progress===g.target){const annual=S.goals.find(x=>x.type==="annual"&&x.year===g.year);if(annual){annual.progress=Math.min(annual.target,annual.progress+1);if(annual.progress===annual.target){S.xp+=100;S.coins+=50;}}}else if(g.type!=="monthly"&&g.progress===g.target){S.xp+=100;S.coins+=50;}save();render();}return;}
- if(d.notifyEnable!==undefined){if("Notification"in window)Notification.requestPermission().then(p=>toast(p==="granted"?"Reminders enabled":"Permission not granted"));return;}
+ if(d.notifyEnable!==undefined){if("Notification"in window)Notification.requestPermission().then(async p=>{if(p!=="granted"){toast("Notification permission not granted");return;}syncReminderState();try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){await reg.periodicSync.register("mll-reminders",{minInterval:12*60*60*1000});toast("Reminders enabled. Android chooses the delivery time.");}else toast("Notifications enabled. Background reminders depend on browser support.");}catch(e){toast("Notifications enabled; background scheduling is not available here.");}});else toast("Notifications are not supported in this browser");return;}
  if(d.notifyTest!==undefined){if("Notification"in window&&Notification.permission==="granted")navigator.serviceWorker.ready.then(r=>r.showNotification("Mira misses you",{body:"Your dream is still waiting. One small thing today keeps it alive.",icon:"icon-192.png"}));else toast("Turn on reminders first");return;}
  if(d.checkFiles!==undefined){const out=$("#file-check-result"),files=["index.html","manifest.json","service-worker.js","fonts.css","lucide.min.js","icon-192.png","icon-512.png"];Promise.all(files.map(f=>fetch(f,{method:"HEAD"}).then(r=>({f,ok:r.ok})).catch(()=>({f,ok:false})))).then(a=>{const missing=a.filter(x=>!x.ok).map(x=>x.f);if(out)out.textContent=missing.length?"Missing: "+missing.join(", "):"Core files present. Media inventory is separate.";});return;}
  if(d.closeSheet!==undefined){closeSheet();return;}
