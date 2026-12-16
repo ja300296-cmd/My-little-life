@@ -832,6 +832,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="goalForm"){e.preventDef
 const priorBuy=buy;buy=function(id){const it=item(id);if(!it||S.owned.includes(id)||S.coins<it.price||S.level<it.lv)return;S.coins-=it.price;S.owned.push(id);if(it.slot==="outfit")S.wearing=id;else if(!S.placed[it.slot])S.placed[it.slot]=id;save();toast(it.name+" is on its way home");render();};
 complete=function(id,el){const t=S.tasks.find(x=>x.id===id);if(!t||t.done)return;t.done=true;S.done++;S.coins+=t.coins;S.xp+=t.xp;S.completedDates.push(isoNow());if(t.cat==="reading")S.room.books++;if(t.cat==="writing")S.room.pages++;if(t.cat==="study")S.room.academic++;if(t.cat==="exercise"||t.cat==="leisure")S.room.energy=Math.min(100,S.room.energy+6);while(S.xp>=xpNeed(S.level)&&S.level<100){S.xp-=xpNeed(S.level);S.level++;}save();toast("+"+t.xp+" XP · +"+t.coins+" coins");render();};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-put-away]");if(b){Object.keys(S.placed).forEach(k=>{if(S.placed[k]===b.dataset.putAway)delete S.placed[k];});save();closeSheet();render();}});
+S.lastOpen=Date.now();save();
 updateDaily();
 
 /* Final interaction polish */
