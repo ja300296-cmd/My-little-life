@@ -654,6 +654,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => { if (e.target.id === "lvl") $("#lvlOut").textContent = e.target.value; });
 document.addEventListener("change", e => { if (e.target.id === "lvl") setLevel(+e.target.value); });
 document.addEventListener("submit", e => {
+  if (window.MLL_V4_HANDLES) return;
   if (e.target.id !== "addForm") return; e.preventDefault();
   const name = $("#tname").value.trim().slice(0, 60); if (!name) return;
   const base = { daily: [15, 10], weekly: [50, 30], monthly: [120, 70] }[S.taskTab];
@@ -674,6 +675,7 @@ render();
 @keyframes roomBreath{50%{transform:translateX(-50%) scaleY(1.012)}}
 </style>
 <script>
+window.MLL_V4_HANDLES=true;
 const MLL_KEY="my-little-life-v4";
 const PASSIONS=["Writing","Drawing","Design","Music","Photography & film","Cooking","Fitness & sports","Reading","Entrepreneurship","Science & learning","Teaching","Travel"];
 let obStep=0,obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};
