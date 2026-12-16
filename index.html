@@ -901,19 +901,13 @@ if ("serviceWorker" in navigator) {
 /* MLL_ROOM_PATCH_V1 — reliable room placement and current wardrobe */
 (function(){
   const oldBuy=buy;
-  buy=function(id){
-    const it=item(id);
-    if(!it||S.owned.includes(id)||S.coins<it.price||S.level<it.lv)return;
-    S.coins-=it.price;S.owned.push(id);
-    if(it.slot==="outfit")S.wearing=id;
-    save();toast(it.name+" is on its way home");render();
-  };
+  buy=function(id){ oldBuy(id); };
   Room=function(){
     const st=stageOf(S.level),r=roomOf(S.level),positions=S.roomPositions||{};
     const placedIds=Object.values(S.placed||{});
     const tray=(S.owned||[]).map(item).filter(it=>it&&it.slot!=="outfit"&&!placedIds.includes(it.id));
     const avatar="media/avatar_"+(S.wearing||"cardigan")+".webp";
-    const placed=Object.entries(S.placed||{}).map(([id],i)=>{
+    const placed=Object.entries(S.placed||{}).map(([slot,id],i)=>{
       const pos=positions[id]||{x:18+(i*17)%70,y:48+(i*13)%40};
       const scale=(.78+pos.y/100*.36).toFixed(2),it=item(id);
       return "<button class='room-object' style='left:"+pos.x+"%;top:"+pos.y+"%;transform:translate(-50%,-50%) scale("+scale+")' data-room-item='"+id+"' aria-label='"+esc(it?.name||"Room item")+"' title='"+esc(it?.name||"Room item")+"'>"+iconEmoji(it?.icon||"sparkles")+"</button>";
