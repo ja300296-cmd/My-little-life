@@ -138,3 +138,12 @@ Esta sección sustituye las restricciones visuales anteriores cuando entren en c
 - El inventario documentado en el handoff antes de esta auditoría decía que docs/media contenía solo 11 archivos (1 avatar, 5 hero JPG y 5 room JPG). La nueva auditoría leyó los archivos de código, pero no ha verificado un inventario binario actualizado; comprobarlo antes de cualquier afirmación.
 - manifest.json declara lang: en; revisar el idioma y la experiencia de uso como parte de la mejora, sin cambiar idioma por suposición si hay contenido o preferencia no confirmados.
 - La CI previa pasó en el commit indicado en la sección anterior; todavía no hay prueba confirmada en navegador móvil real ni instalación física Android.
+
+
+## Ajuste de usabilidad móvil (2026-12-16)
+- La usuaria pidió continuar sin más preguntas y autorizó simplificar/mejorar la app para priorizar apariencia y funcionalidad.
+- Se modificó docs/index.html: viewport-fit=cover; en pantallas de hasta 520px la app ocupa el viewport real (100dvh/100svh), elimina el marco externo, respeta safe areas del dispositivo, mejora el espacio inferior de navegación y ajusta alturas para teléfonos bajos. En pantallas mayores se conserva el marco tipo teléfono.
+- Se elevó el cache del service worker de v13 a v14 para invalidar el shell anterior tras el cambio visual.
+- Commits: ae298e691aaf291eb106495df4266288c8258479 (layout móvil), 8153da222ccf9415deb37a3bc815b5943191dbd5 (cache v14).
+- No se ha podido confirmar aún una ejecución de CI para el commit final ni acceder al sitio publicado desde el navegador de esta sesión. No afirmar que el despliegue o las pruebas en Android han pasado.
+- Próximo trabajo: revisar funcionalidad de pantallas e idioma/flujo de onboarding; ejecutar CI y comprobar despliegue; resolver rutas offline y prueba de instalación. Mantener prioridad: una PWA sencilla, bonita y usable, no perseguir cantidades de recursos no esenciales.
