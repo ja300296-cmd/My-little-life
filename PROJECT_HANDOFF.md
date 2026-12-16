@@ -90,3 +90,9 @@ Previously identified implementation history (verify current branch before relyi
 - Verified current `docs/media` inventory: only 11 files are present (avatar_cardigan.webp, five hero JPGs, five room JPGs). All 54 Shop illustration files are still missing. No claim is made that the avatar decodes correctly or that the PWA has been physically tested on Android.
 - Latest `docs/index.html` blob SHA after catalog commit: `ee4991e4f31db19a4c6bc9294476e342ab906fd3`. Latest service worker cache version: `v11`.
 - Next: generate and integrate real individual shop art, then the 10 outfit assets and distinct Focus art; verify the existing icons and avatar, then continue the functional/offline QA. Keep the approved Mira design and the exact scope of the original spec.
+
+
+## Additional Shop rendering refinement (2026-12-16)
+- Shop image behavior now hides the Lucide fallback only after the matching item image successfully loads; on image error the icon remains visible. This avoids showing an icon on top of future artwork.
+- Commit: `686c3baab08e3606d7d6f4a19cb9950dfd8bca5b`.
+- Validation workflow for the catalog commit passed (`49879979877`). The latest validation workflow for the handoff update was still running at last check; GitHub Pages deployment for the latest commit was queued. Recheck before claiming publication.
