@@ -372,7 +372,7 @@ const fresh = () => ({
   taskTab: "daily", shopCat: "All", selDay: null, nextId: 1, completedDates: [], lastActive: (()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})(), lastOpen: Date.now(), roomPositions: {}
 });
 let S;
-try { S = JSON.parse(localStorage.getItem("mll")) || fresh(); } catch { S = fresh(); }
+try { const stored=localStorage.getItem(MLL_KEY)||localStorage.getItem("mll"); S=stored?{...fresh(),...JSON.parse(stored)}:fresh(); if(stored&&!localStorage.getItem(MLL_KEY))localStorage.setItem(MLL_KEY,JSON.stringify(S)); } catch { S = fresh(); }
 const save = () => { try { S.lastOpen=Date.now(); localStorage.setItem("my-little-life-v4", JSON.stringify(S)); if(typeof syncReminderState==="function")syncReminderState(); } catch {} };
 
 /* ---------- Helpers ---------- */
@@ -932,6 +932,16 @@ render();
 .room-object .room-fallback{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fbf8fee8;box-shadow:0 7px 13px #49333c30}
 </style>
 <script>
+
+/* Put purchased objects into their room slot from the tray. */
+document.addEventListener("click",function(e){
+ const b=e.target.closest("[data-place-item]");if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const it=item(b.dataset.placeItem);if(!it||it.slot==="outfit"||!S.owned.includes(it.id))return;
+ S.placed[it.slot]=it.id;S.roomPositions=S.roomPositions||{};
+ if(!S.roomPositions[it.id])S.roomPositions[it.id]={x:18+(Object.keys(S.roomPositions).length*17)%70,y:42+(Object.keys(S.roomPositions).length*13)%45};
+ save();render();
+},true);
 /* Asset-aware presentation: keep the approved layout and use real art when available. */
 FocusScreen=function(){
  const names={read:"Read",study:"Study",write:"Write",cook:"Cook",exercise:"Move",work:"Work",rest:"Rest"};
