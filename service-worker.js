@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
