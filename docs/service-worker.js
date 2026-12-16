@@ -1,5 +1,5 @@
 /* My Little Life – offline-first service worker */
-const VERSION = "v9";
+const VERSION = "v10";
 const CACHE = `mll-${VERSION}`;
 
 // Everything needed to run with no network (all same-origin, relative to this file)
@@ -109,7 +109,7 @@ self.addEventListener("periodicsync", (event) => {
   event.waitUntil((async () => {
     const state = await readCacheJson(REMINDER_STATE_URL, null);
     if (!state) return;
-    const now = new Date(), hour = now.getHours(), today = now.toISOString().slice(0,10);
+    const now = new Date(), hour = now.getHours(), today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
     const sent = await readCacheJson(REMINDER_SENT_URL, {});
     const sendOnce = async (key, title, body) => {
       if (sent[key] === today) return;
