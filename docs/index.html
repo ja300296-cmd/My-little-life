@@ -587,7 +587,7 @@ function Shop() {
     const owned = S.owned.includes(i.id), locked = S.level < i.lv, poor = S.coins < i.price;
     return `<article class="item ${locked ? "locked" : ""}">
       ${owned ? `<span class="tag owned"><i data-lucide="check"></i>Owned</span>` : locked ? `<span class="tag"><i data-lucide="lock"></i>Lv ${i.lv}</span>` : ""}
-      <div class="art" style="background:${tint[i.cat]}"><img src="media/${i.id}.webp" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()"><i data-lucide="${i.icon}" aria-hidden="true"></i></div>
+      <div class="art" style="background:${tint[i.cat]}"><img src="media/${i.id}.webp" alt="${esc(i.name)}" loading="lazy" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><i data-lucide="${i.icon}" aria-hidden="true"></i></div>
       <h3>${esc(i.name)}</h3>
       <div class="row between"><span class="price"><i data-lucide="coins"></i>${i.price || "Free"}</span><span class="small">${i.cat}</span></div>
       ${owned ? (i.slot === "outfit" ? `<button class="btn ghost buy" data-wear="${i.id}" ${S.wearing === i.id ? "disabled" : ""}>${S.wearing === i.id ? "Wearing" : "Wear"}</button>` : `<button class="btn ghost buy" data-go="room">Place in room</button>`)
