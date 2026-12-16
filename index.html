@@ -557,7 +557,7 @@ function Shop() {
     const owned = S.owned.includes(i.id), locked = S.level < i.lv, poor = S.coins < i.price;
     return `<article class="item ${locked ? "locked" : ""}">
       ${owned ? `<span class="tag owned"><i data-lucide="check"></i>Owned</span>` : locked ? `<span class="tag"><i data-lucide="lock"></i>Lv ${i.lv}</span>` : ""}
-      <div class="art" style="background:${tint[i.cat]}"><i data-lucide="${i.icon}"></i></div>
+      <div class="art" style="background:${tint[i.cat]}"><img class="shop-art-img" src="media/${i.id}.webp" alt="${esc(i.name)}" onload="this.nextElementSibling.hidden=true" onerror="this.hidden=true"><i data-lucide="${i.icon}"></i></div>
       <h3>${esc(i.name)}</h3>
       <div class="row between"><span class="price"><i data-lucide="coins"></i>${i.price || "Free"}</span><span class="small">${i.cat}</span></div>
       ${owned ? (i.slot === "outfit" ? `<button class="btn ghost buy" data-wear="${i.id}" ${S.wearing === i.id ? "disabled" : ""}>${S.wearing === i.id ? "Wearing" : "Wear"}</button>` : `<button class="btn ghost buy" data-go="room">Place in room</button>`)
@@ -671,7 +671,7 @@ render();
 .ob-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit;color:var(--ink);min-height:52px}
 
 .focus-scene{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:16/9;background:var(--lilac-soft);isolation:isolate}
-.focus-scene .focus-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.focus-scene .focus-bg{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;animation:focusDrift 18s ease-in-out infinite alternate}
+.shop-art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}.art{position:relative;overflow:hidden}.room-object img{width:100%;height:100%;object-fit:contain}.focus-scene .focus-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.focus-scene .focus-bg{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;animation:focusDrift 18s ease-in-out infinite alternate}
 .focus-scene:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,var(--scene-wash,#49333c18),transparent 65%),linear-gradient(0deg,#49333c55,transparent 48%);pointer-events:none}.focus-scene[data-scene=read]{--scene-wash:#80613a55}.focus-scene[data-scene=study]{--scene-wash:#6688a955}.focus-scene[data-scene=write]{--scene-wash:#a36b8d55}.focus-scene[data-scene=cook]{--scene-wash:#c58b4c66}.focus-scene[data-scene=exercise]{--scene-wash:#5d9b7966}.focus-scene[data-scene=work]{--scene-wash:#7770a866}.focus-scene[data-scene=rest]{--scene-wash:#7c83bd66}.focus-scene .scene-glow{position:absolute;z-index:1;right:8%;top:12%;width:34%;height:72%;border-radius:50%;background:radial-gradient(ellipse,var(--scene-wash),transparent 70%);filter:blur(9px);pointer-events:none}
 .focus-mira-card{position:absolute;z-index:2;left:8%;bottom:0;height:88%;width:32%;overflow:hidden;border-radius:48% 48% 12px 12px;background:#f5ebdf88;box-shadow:0 8px 18px #49333c30}
 .focus-mira-card img{width:100%;height:100%;object-fit:cover;object-position:top}
