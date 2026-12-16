@@ -1,0 +1,50 @@
+name: Validate and package My Little Life
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html','utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (!scripts.length) throw new Error('No inline app scripts found');
+          scripts.forEach(([_, code], i) => {
+            fs.writeFileSync('/tmp/mll-script-'+i+'.js', code);
+            require('child_process').execFileSync(process.execPath, ['--check','/tmp/mll-script-'+i+'.js']);
+          });
+          require('child_process').execFileSync(process.execPath, ['--check','service-worker.js']);
+          console.log('Checked', scripts.length, 'inline scripts and service worker');
+          NODE
+      - name: Verify offline assets and app manifest
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const sw=fs.readFileSync('service-worker.js','utf8');
+          const manifest=JSON.parse(fs.readFileSync('manifest.json','utf8'));
+          const required=['./index.html','./manifest.json','./media/avatar_cardigan.webp','./media/hero_s1.jpg','./media/room_s1.jpg'];
+          for(const p of required){if(!fs.existsSync(p.replace(/^\.\//,'')))throw new Error('Missing asset '+p);if(!sw.includes('"'+p+'"'))throw new Error('Not precached '+p);}
+          for(const icon of manifest.icons){if(!fs.existsSync(icon.src))throw new Error('Missing app icon '+icon.src);}
+          if(!manifest.start_url||manifest.display!=='standalone')throw new Error('Invalid PWA manifest');
+          if(!sw.includes('const VERSION = "v6"'))throw new Error('Service worker cache version not updated');
+          console.log('Offline assets and PWA manifest verified');
+          NODE
+      - name: Package installable PWA source
+        run: |
+          zip -r MyLittleLife-PWA.zip index.html manifest.json service-worker.js fonts.css lucide.min.js media *.woff2 *.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyLittleLife-PWA
+          path: MyLittleLife-PWA.zip
+          retention-days: 30
