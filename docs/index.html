@@ -159,6 +159,7 @@
   .item { background: var(--card); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; position: relative; }
   .item .art { height: 74px; border-radius: var(--r-sm); display: grid; place-items: center; }
   .item .art svg { width: 32px; height: 32px; stroke-width: 1.6; }
+  .item .art img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
   .item h3 { font-size: 14.5px; }
   .item .price { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; }
   .item .price svg { width: 14px; height: 14px; color: var(--lilac); }
@@ -286,30 +287,59 @@ const SLOTS = [
 ];
 const SHOP = [
   { id: "cardigan", name: "Burgundy cardigan", cat: "Clothes", icon: "shirt", price: 0, lv: 1, slot: "outfit" },
-  { id: "raincoat", name: "Sage raincoat", cat: "Clothes", icon: "umbrella", price: 60, lv: 5, slot: "outfit" },
-  { id: "labcoat", name: "Lab coat", cat: "Clothes", icon: "flask-conical", price: 140, lv: 21, slot: "outfit" },
-  { id: "blazer", name: "Soft blazer", cat: "Clothes", icon: "briefcase", price: 220, lv: 41, slot: "outfit" },
-  { id: "dress", name: "Linen author dress", cat: "Clothes", icon: "scissors", price: 300, lv: 61, slot: "outfit" },
   { id: "lamp", name: "Table lamp", cat: "Furniture", icon: "lamp", price: 30, lv: 1, slot: "desk" },
-  { id: "shelf", name: "Basic bookshelf", cat: "Furniture", icon: "library", price: 70, lv: 3, slot: "shelf" },
-  { id: "desk2", name: "Study desk upgrade", cat: "Furniture", icon: "lamp-desk", price: 180, lv: 21, slot: "desk" },
-  { id: "armchair", name: "Reading armchair", cat: "Furniture", icon: "armchair", price: 260, lv: 61, slot: "floor" },
-  { id: "ladder", name: "Library ladder", cat: "Furniture", icon: "align-vertical-space-around", price: 400, lv: 81, slot: "shelf" },
   { id: "plant", name: "Little pothos", cat: "Decor", icon: "sprout", price: 20, lv: 1, slot: "window" },
   { id: "journals", name: "Journal stack", cat: "Decor", icon: "notebook", price: 25, lv: 2, slot: "desk" },
-  { id: "lights", name: "Fairy lights", cat: "Decor", icon: "sparkle", price: 45, lv: 6, slot: "wall" },
+  { id: "casual", name: "Tee & jeans", cat: "Clothes", icon: "shirt", price: 40, lv: 2, slot: "outfit" },
+  { id: "shelf", name: "Basic bookshelf", cat: "Furniture", icon: "library", price: 70, lv: 3, slot: "shelf" },
   { id: "rug", name: "Woven rug", cat: "Decor", icon: "grid-2x2", price: 55, lv: 4, slot: "floor" },
+  { id: "vase", name: "Vase of daisies", cat: "Decor", icon: "flower-2", price: 35, lv: 4, slot: "desk" },
+  { id: "raincoat", name: "Sage raincoat", cat: "Clothes", icon: "umbrella", price: 60, lv: 5, slot: "outfit" },
+  { id: "lights", name: "Fairy lights", cat: "Decor", icon: "sparkles", price: 45, lv: 6, slot: "wall" },
+  { id: "mug", name: "Cozy mug", cat: "Decor", icon: "coffee", price: 25, lv: 7, slot: "desk" },
+  { id: "pen", name: "Fountain pen", cat: "Writer", icon: "pen-tool", price: 50, lv: 8, slot: "desk" },
+  { id: "throw", name: "Knitted throw", cat: "Decor", icon: "bed", price: 60, lv: 8, slot: "floor" },
+  { id: "cushion", name: "Floor cushion", cat: "Decor", icon: "circle", price: 40, lv: 9, slot: "floor" },
+  { id: "candle", name: "Vanilla candle", cat: "Decor", icon: "flame", price: 30, lv: 10, slot: "desk" },
   { id: "map", name: "World map", cat: "Decor", icon: "map", price: 90, lv: 11, slot: "wall" },
   { id: "passport", name: "Passport", cat: "Academic", icon: "plane", price: 80, lv: 11, slot: "desk" },
-  { id: "uniposter", name: "University poster", cat: "Academic", icon: "school", price: 70, lv: 11, slot: "wall" },
-  { id: "labbook", name: "Lab notebooks", cat: "Academic", icon: "notebook-pen", price: 110, lv: 21, slot: "shelf" },
-  { id: "microscope", name: "Microscope", cat: "Academic", icon: "microscope", price: 200, lv: 30, slot: "desk" },
-  { id: "cert", name: "Framed certificate", cat: "Academic", icon: "award", price: 160, lv: 40, slot: "wall" },
-  { id: "badge", name: "Conference badge", cat: "Academic", icon: "id-card", price: 120, lv: 45, slot: "wall" },
-  { id: "pen", name: "Fountain pen", cat: "Writer", icon: "pen-tool", price: 50, lv: 8, slot: "desk" },
+  { id: "uniposter", name: "University poster", cat: "Academic", icon: "graduation-cap", price: 70, lv: 11, slot: "wall" },
+  { id: "monstera", name: "Monstera in a blush pot", cat: "Decor", icon: "sprout", price: 85, lv: 12, slot: "window" },
+  { id: "pframe", name: "Photo frame", cat: "Decor", icon: "image", price: 50, lv: 13, slot: "wall" },
+  { id: "stool", name: "Plant step stool", cat: "Furniture", icon: "armchair", price: 65, lv: 14, slot: "floor" },
   { id: "drafts", name: "Draft pages", cat: "Writer", icon: "files", price: 65, lv: 15, slot: "desk" },
+  { id: "matcha", name: "Matcha set", cat: "Decor", icon: "coffee", price: 75, lv: 16, slot: "desk" },
+  { id: "globe", name: "Study globe", cat: "Academic", icon: "globe", price: 90, lv: 18, slot: "desk" },
+  { id: "labcoat", name: "Lab coat", cat: "Clothes", icon: "flask-conical", price: 140, lv: 21, slot: "outfit" },
+  { id: "desk2", name: "Study desk upgrade", cat: "Furniture", icon: "lamp-desk", price: 180, lv: 21, slot: "desk" },
+  { id: "labbook", name: "Lab notebooks", cat: "Academic", icon: "notebook-pen", price: 110, lv: 21, slot: "shelf" },
+  { id: "cat", name: "Cat friend", cat: "Decor", icon: "cat", price: 150, lv: 23, slot: "floor" },
+  { id: "floral", name: "Floral summer dress", cat: "Clothes", icon: "flower", price: 180, lv: 26, slot: "outfit" },
+  { id: "gradcap", name: "Graduation cap", cat: "Academic", icon: "graduation-cap", price: 120, lv: 28, slot: "desk" },
+  { id: "microscope", name: "Microscope", cat: "Academic", icon: "microscope", price: 200, lv: 30, slot: "desk" },
+  { id: "record", name: "Record player", cat: "Furniture", icon: "disc-3", price: 190, lv: 31, slot: "desk" },
+  { id: "print", name: "Art print", cat: "Decor", icon: "image", price: 110, lv: 33, slot: "wall" },
+  { id: "sundress", name: "Riviera sundress", cat: "Clothes", icon: "sun", price: 210, lv: 35, slot: "outfit" },
+  { id: "teaset", name: "Tea set", cat: "Decor", icon: "coffee", price: 95, lv: 38, slot: "desk" },
+  { id: "cert", name: "Framed certificate", cat: "Academic", icon: "award", price: 160, lv: 40, slot: "wall" },
+  { id: "blazer", name: "Soft blazer", cat: "Clothes", icon: "briefcase", price: 220, lv: 41, slot: "outfit" },
+  { id: "sofa", name: "Cozy sofa", cat: "Furniture", icon: "sofa", price: 280, lv: 43, slot: "floor" },
+  { id: "badge", name: "Conference badge", cat: "Academic", icon: "id-card", price: 120, lv: 45, slot: "wall" },
+  { id: "whitesuit", name: "White office suit", cat: "Clothes", icon: "briefcase", price: 260, lv: 45, slot: "outfit" },
+  { id: "lamp2", name: "Brass reading lamp", cat: "Furniture", icon: "lamp", price: 150, lv: 48, slot: "desk" },
+  { id: "vine", name: "Hanging vine", cat: "Decor", icon: "sprout", price: 120, lv: 53, slot: "wall" },
+  { id: "typewriter", name: "Mint typewriter", cat: "Writer", icon: "keyboard", price: 230, lv: 55, slot: "desk" },
+  { id: "notes", name: "Research notes", cat: "Academic", icon: "file-text", price: 100, lv: 58, slot: "desk" },
+  { id: "dress", name: "Linen author dress", cat: "Clothes", icon: "scissors", price: 300, lv: 61, slot: "outfit" },
+  { id: "armchair", name: "Reading armchair", cat: "Furniture", icon: "armchair", price: 260, lv: 61, slot: "floor" },
   { id: "manuscript", name: "Manuscript box", cat: "Writer", icon: "archive", price: 240, lv: 61, slot: "shelf" },
+  { id: "bigrug", name: "Plush rug", cat: "Decor", icon: "grid-2x2", price: 170, lv: 68, slot: "floor" },
   { id: "book", name: "Her first book", cat: "Writer", icon: "book-heart", price: 350, lv: 70, slot: "shelf" },
+  { id: "trench", name: "Leather trench & boots", cat: "Clothes", icon: "coat-hanger", price: 340, lv: 72, slot: "outfit" },
+  { id: "award", name: "Writer's award", cat: "Writer", icon: "trophy", price: 260, lv: 78, slot: "shelf" },
+  { id: "ladder", name: "Library ladder", cat: "Furniture", icon: "align-vertical-space-around", price: 400, lv: 81, slot: "shelf" },
+  { id: "gold", name: "Golden lamp", cat: "Furniture", icon: "lamp", price: 320, lv: 88, slot: "desk" },
+  { id: "dream", name: "Dream bookshelf", cat: "Furniture", icon: "library", price: 420, lv: 95, slot: "shelf" },
 ];
 const ACHIEVEMENTS = [
   { id: "first", name: "First step", icon: "footprints", test: s => s.done >= 1 },
@@ -557,7 +587,7 @@ function Shop() {
     const owned = S.owned.includes(i.id), locked = S.level < i.lv, poor = S.coins < i.price;
     return `<article class="item ${locked ? "locked" : ""}">
       ${owned ? `<span class="tag owned"><i data-lucide="check"></i>Owned</span>` : locked ? `<span class="tag"><i data-lucide="lock"></i>Lv ${i.lv}</span>` : ""}
-      <div class="art" style="background:${tint[i.cat]}"><i data-lucide="${i.icon}"></i></div>
+      <div class="art" style="background:${tint[i.cat]}"><img src="media/${i.id}.webp" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()"><i data-lucide="${i.icon}" aria-hidden="true"></i></div>
       <h3>${esc(i.name)}</h3>
       <div class="row between"><span class="price"><i data-lucide="coins"></i>${i.price || "Free"}</span><span class="small">${i.cat}</span></div>
       ${owned ? (i.slot === "outfit" ? `<button class="btn ghost buy" data-wear="${i.id}" ${S.wearing === i.id ? "disabled" : ""}>${S.wearing === i.id ? "Wearing" : "Wear"}</button>` : `<button class="btn ghost buy" data-go="room">Place in room</button>`)
