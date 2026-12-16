@@ -124,7 +124,7 @@ self.addEventListener("periodicsync", (event) => {
     if (hour >= 6 && hour < 12) {
       const close = state.identity === "Woman" ? "You can get it, girl 💜" : "You can get it, " + (state.name || "friend") + " 💜";
       const body = pending.length ? "This is your to-do list for today:\n" + pending.map(t => "• " + t.name).join("\n") + "\n" + close : "A free day. Rest counts too.";
-      await sendOnce("morning", "Good morning, beautiful ✨", body);
+      await sendOnce("morning", "Good morning bad beautiful bitch ✨", body);
     }
     if (hour >= 18 && (state.streak || 0) > 0 && !completedToday) {
       await sendOnce("streak", "Your " + state.streak + "-day streak is about to end", (state.name || "Friend") + ", you're letting go of your dream. One small thing today keeps it alive.");
