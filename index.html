@@ -698,9 +698,10 @@ const MLL_KEY="my-little-life-v4";
 const PASSIONS=["Writing","Drawing","Design","Music","Photography & film","Cooking","Fitness & sports","Reading","Entrepreneurship","Science & learning","Teaching","Travel"];
 let obStep=0,obData={name:"",age:"",identity:"",job:"",passion:"",dream:"",future:""};
 let focusRemaining=1500,focusRunning=false,focusTimer=null,focusAudio=null,focusNodes=[];
-let selectedDate=new Date().toISOString().slice(0,10),calendarMonth=new Date();calendarMonth.setDate(1);
-const isoNow=()=>new Date().toISOString().slice(0,10);
-const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);};
+const localDate=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+let selectedDate=localDate(new Date()),calendarMonth=new Date();calendarMonth.setDate(1);
+const isoNow=()=>localDate(new Date());
+const weekKey=(value=new Date())=>{const d=new Date(value);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return localDate(d);};
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const passionsDaily={
 "Writing":["Write for 20 focused minutes","Take a 15-minute walk","Do something just for fun"],
